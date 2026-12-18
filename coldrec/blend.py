@@ -22,7 +22,7 @@ grid value with the best validation NDCG@10. Only then is w applied once to the 
 Because few users are available for validation, the chosen w is noisy; the output reports how often
 each w wins when validation users are resampled, and the test NDCG at every w is saved for reference
 only (`blend_validation.csv`, column `test_ndcg10_all`): it is never used to choose w.
-`equal-llm-lora` (w = 0.5, no tuning) is reported as a post hoc reference.
+`equal-llm-lora` (w = 0.5, no tuning) is reported next to it: post hoc on seed 0, fixed in advance for later seeds.
 """
 from __future__ import annotations
 
@@ -126,8 +126,8 @@ def main(argv=None):
                       test_ndcg10_all=test_pu[i].mean()) for i, w in enumerate(GRID)]
         orders[f"blend-{name}"] = blend(c.scores, test_llm[name], picks[name]["w"])
         np.save(os.path.join(run, f"scores_blend_{name.replace('-', '_')}.npy"), orders[f"blend-{name}"])
-    # Reference added AFTER the first blend result was seen (so it is post hoc, not a tuned method):
-    # the equal mix w = 0.5, the choice one would make with no validation data at all.
+    # The equal mix w = 0.5, the choice one would make with no validation data at all. Post hoc on seed 0
+    # (first tried after a blend result had been seen); fixed in advance for every later seed.
     orders["equal-llm-lora"] = blend(c.scores, test_llm["llm-lora"], 0.5)
     curve = pd.DataFrame(rows)
     curve.to_csv(os.path.join(run, "blend_validation.csv"), index=False)
@@ -157,9 +157,10 @@ def main(argv=None):
     for _, r in res.iterrows():
         lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'recall10_all')} "
                      f"| {r.ncold10_list:.2f} | {ci(r, 'ndcg5_coldonly')} |")
-    lines += ["", "`blend-*` rows use the validation-chosen w. `equal-llm-lora` is the untuned equal mix (w = 0.5); it "
-              "was added after the first blend result had been seen, so read it as a post hoc reference. The test "
-              "NDCG at every w is in `blend_validation.csv` for reference only and was never used to choose w."]
+    lines += ["", "`blend-*` rows use the validation-chosen w. `equal-llm-lora` is the untuned equal mix (w = 0.5). On "
+              "seed 0 it was first tried after a blend result had been seen (post hoc); for every later seed both "
+              "rules were fixed in advance. The test NDCG at every w is in `blend_validation.csv` for reference only "
+              "and is never used to choose w."]
     md = "\n".join(lines) + "\n\n" + to_markdown(sig, "Paired tests on the test users").replace("## ", "### ")
     open(os.path.join(run, "blend.md"), "w").write(md)
     log(md)

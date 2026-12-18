@@ -102,9 +102,13 @@ mean ± std columns.
    genre and TF-IDF are slightly better than MiniLM. A pretrained encoder is not a uniform win here.
 5. **RLS against ALS on warm items, under this protocol.** RLS fits in 0.31 s against 3.3 s for ALS,
    in one pass. Its warm rating error is 0.998 against 0.805 for ALS (user mean: 1.073), and its warm
-   NDCG@10 is 0.036 against 0.129 for ALS and 0.123 for plain popularity. RLS ranks by a predicted
-   rating that is shrunk for rarely rated items, not by popularity, and full-ranking NDCG rewards
-   popularity.
+   NDCG@10 is 0.036 against 0.129 for ALS and 0.123 for plain popularity. The reason is measured in
+   [`results/movielens-1m-diagnostics/top10.md`](results/movielens-1m-diagnostics/top10.md)
+   (`python -m coldrec.diagnose`): an item's RLS score follows its average rating (rank correlation
+   0.90) more than its number of ratings (0.58), while for ALS it is the reverse (0.66 and 0.89).
+   RLS fills the top 10 with well-rated movies of middling popularity (about 630 training ratings
+   each, against about 1,590 for ALS and 2,380 for the ten most rated movies), and full-ranking
+   NDCG rewards popularity because an unrated movie counts as a miss.
 
 6. **Comparison with the RLS paper** (arXiv:2611.40333, Table 2). The paper reports error rate at
    k = 17 on an 80/20 split of all ratings (RLS 0.7967, ALS 0.7705); this project reports MSE at
