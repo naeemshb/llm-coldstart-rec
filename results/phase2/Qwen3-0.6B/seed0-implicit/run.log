@@ -10,7 +10,7 @@ LoRA training: 28537 examples (0.39 positive), validation {'seen': 1000, 'unseen
     step 1784/1784: {'step': 1784, 'train_loss': 0.6050736008500549, 'elapsed_s': 5004.455583374998, 'seen_val_loss': 0.5574421286582947, 'seen_val_auc': 0.7703236654056326, 'seen_val_acc': 0.706, 'unseen_val_loss': 0.5971102714538574, 'unseen_val_auc': 0.703020621550973, 'unseen_val_acc': 0.67}
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 scoring 1000 users with the LoRA model
-/Users/naeemshahabisani/PycharmProjects/pythonProject/LLM_ColdStart/llm-coldstart-rec/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
   return forward_call(*args, **kwargs)
     scored 100/1000 users (1.03s/user)
     scored 200/1000 users (1.04s/user)

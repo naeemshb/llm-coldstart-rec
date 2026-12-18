@@ -1,6 +1,7 @@
 """Phase 2, step 3: an LLM as a Yes/No reranker, and LoRA fine-tuning of it.
 
-Score of (user, candidate) = logit("Yes") - logit("No") at the answer position, i.e. the log-odds
+Score of (user, candidate) = logit("Yes") - logit("No") at the answer position (computed in float32
+from the final hidden state, see `LLMReranker.__init__`), i.e. the log-odds
 the model gives to "the user would like this movie". Reranking sorts the 50 candidates by it.
 
 Prompt layout (Qwen chat template, thinking disabled):
@@ -70,6 +71,12 @@ class LLMReranker:
         self.yes, self.no = self.tok.encode("Yes"), self.tok.encode("No")
         assert len(self.yes) == 1 and len(self.no) == 1, "Yes/No must be single tokens"
         self.yes, self.no = self.yes[0], self.no[0]
+        # The model runs in bfloat16, whose logits near 10 move in steps of 1/16: Yes-minus-No scores
+        # then take only ~30 distinct values in a 50-item list and tie constantly. So the output layer is
+        # applied by hand in float32: capture its input (the final hidden state) with a hook and take the
+        # dot product with (W[Yes] - W[No]) in float32.
+        self._head = self.model.get_output_embeddings()
+        self._head.register_forward_hook(lambda mod, inp, out: setattr(self, "_hidden", inp[0]))
         template = self.tok.apply_chat_template([{"role": "user", "content": SENTINEL}], tokenize=False,
                                                 add_generation_prompt=True, enable_thinking=False)
         self.head, self.tail = template.split(SENTINEL)
@@ -90,8 +97,9 @@ class LLMReranker:
         return self.tok.encode(f"Movie: {describe_item(self.items, candidate)}. Genres: {', '.join(r.genres)}"
                                f"{self.tail}")
 
-    def _yes_no(self, logits):
-        return (logits[..., self.yes] - logits[..., self.no]).float()
+    def _yes_no(self, hidden):
+        w = self._head.weight
+        return hidden.float() @ (w[self.yes].float() - w[self.no].float())
 
     # ---- scoring ----------------------------------------------------------------------------
     def forward_pairs(self, histories, candidates):
@@ -103,9 +111,9 @@ class LLMReranker:
         for i, s in enumerate(seqs):
             ids[i, L - len(s):], mask[i, L - len(s):] = torch.tensor(s), 1
         pos = (mask.cumsum(1) - 1).clamp(min=0)
-        out = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device),
-                         position_ids=pos.to(self.device), logits_to_keep=1)
-        return self._yes_no(out.logits[:, -1])
+        self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device),
+                   position_ids=pos.to(self.device), logits_to_keep=1)
+        return self._yes_no(self._hidden[:, -1])
 
     @torch.no_grad()
     def score_pairs(self, histories, candidates, batch_size=32) -> np.ndarray:
@@ -130,10 +138,10 @@ class LLMReranker:
             ids[i, :len(s)], smask[i, :len(s)] = torch.tensor(s), 1
         mask = torch.cat([torch.ones((len(sufs), P), dtype=torch.long), smask], 1)
         pos = torch.arange(P, P + S).expand(len(sufs), S)
-        out = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device),
-                         position_ids=pos.to(self.device), past_key_values=cache, use_cache=True)
+        self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device),
+                   position_ids=pos.to(self.device), past_key_values=cache, use_cache=True)
         last = torch.tensor([len(s) - 1 for s in sufs], device=self.device)
-        return self._yes_no(out.logits[torch.arange(len(sufs), device=self.device), last]).cpu().numpy()
+        return self._yes_no(self._hidden[torch.arange(len(sufs), device=self.device), last]).cpu().numpy()
 
     def score_lists(self, histories: dict, users, cand_items: np.ndarray, log=print):
         """Scores (len(users), n) for each user's candidate list, plus seconds per user."""

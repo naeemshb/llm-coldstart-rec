@@ -151,11 +151,12 @@ def main(argv=None):
         cu = curve[curve.llm == name].set_index("w").val_ndcg10_all
         lines.append(f"| {name} | {p['w']:.2f} | {p['val_ndcg']:.4f} | {cu[0.0]:.4f} | {cu[1.0]:.4f} | "
                      f"{p['w_lo']:.2f} to {p['w_hi']:.2f} |")
-    lines += ["", "### Test users\n", "| Order | NDCG@10 all | NDCG@10 warm | NDCG@10 cold | Recall@10 all |",
-              "|---|---|---|---|---|"]
+    lines += ["", "### Test users\n",
+              "| Order | NDCG@10 all | NDCG@10 warm | Recall@10 all | Cold items in the top 10 | "
+              "NDCG@5 among cold candidates |", "|---|---|---|---|---|---|"]
     for _, r in res.iterrows():
-        lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'ndcg10_cold')} "
-                     f"| {ci(r, 'recall10_all')} |")
+        lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'recall10_all')} "
+                     f"| {r.ncold10_list:.2f} | {ci(r, 'ndcg5_coldonly')} |")
     lines += ["", "`blend-*` rows use the validation-chosen w. `equal-llm-lora` is the untuned equal mix (w = 0.5); it "
               "was added after the first blend result had been seen, so read it as a post hoc reference. The test "
               "NDCG at every w is in `blend_validation.csv` for reference only and was never used to choose w."]

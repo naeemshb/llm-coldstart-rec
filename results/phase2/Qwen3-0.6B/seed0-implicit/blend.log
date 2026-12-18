@@ -3,7 +3,7 @@ candidates built in 5.2s: cold share 0.20, list recall 0.117
 validation: 278 users held out of LoRA training, 216 with a relevant item in their list; 296 pseudo-cold titles; hybrid alpha 0.3
 scoring 216 validation users with llm-lora
 Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 7461.25it/s]
-/Users/naeemshahabisani/PycharmProjects/pythonProject/LLM_ColdStart/llm-coldstart-rec/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
   return forward_call(*args, **kwargs)
     scored 100/216 users (1.04s/user)
     scored 200/216 users (1.04s/user)

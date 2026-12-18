@@ -33,7 +33,7 @@ import pandas as pd
 PAIRS = [("llm-lora", "hybrid"), ("llm-lora", "popularity"), ("llm-lora", "llm-base"), ("hybrid", "popularity"),
          ("blend-llm-lora", "hybrid"), ("blend-llm-lora", "llm-lora"), ("blend-llm-base", "hybrid"),
          ("blend-llm-lora", "blend-llm-base"), ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "llm-lora")]
-METRICS = ["ndcg10_all", "recall10_all", "ndcg10_warm", "ndcg10_cold"]
+METRICS = ["ndcg10_all", "recall10_all", "ndcg10_warm", "ndcg5_coldonly", "ncold10_list"]
 
 
 def paired_comparison(a, b, n_boot=10000, n_perm=10000, seed=0) -> dict:

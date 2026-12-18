@@ -7,6 +7,7 @@ Ranking protocol (full ranking, no sampled negatives):
   * only users with at least one relevant held-out item are scored.
 
 NDCG@10 = DCG@10 / ideal DCG@10 with binary gains and 1/log2(rank+1) discounts.
+Tied scores share their rank positions equally (see `per_user_ranking`).
 Recall@10 = (relevant items in the top 10) / (all relevant items of that user).
 """
 from __future__ import annotations
@@ -29,12 +30,19 @@ def mse(pred: np.ndarray, truth: np.ndarray) -> float:
     return float(s.sum() / c.sum())
 
 
-def per_user_ranking(scores: np.ndarray, truth: np.ndarray, exclude: np.ndarray | None = None, k=10):
-    """NDCG@k and Recall@k for each user with >= 1 relevant item.
+def per_user_ranking(scores: np.ndarray, truth: np.ndarray, exclude: np.ndarray | None = None, k=10, chunk=512):
+    """NDCG@k and Recall@k for each user with >= 1 relevant item. Ties are handled exactly.
 
     scores, truth: (users, candidate items). exclude: boolean mask of (user, item) pairs that are
     not candidates (e.g. items the user already rated in training).
     Returns (ndcg, recall, user_index) as arrays over the scored users.
+
+    Ties: items with exactly equal scores have no defined order, and any fixed rule (first index
+    wins, say) quietly favours whatever order the columns happen to be stored in. So a group of
+    tied items shares its rank positions equally: each item gets the AVERAGE discount of the
+    positions the group occupies (0 for positions beyond k). This is the expected value of the
+    metric when ties are broken uniformly at random, computed without any random draw, so the
+    result does not depend on column order, machine or seed. With no ties it is the usual metric.
     """
     relevant = truth >= RELEVANT_THRESHOLD
     s = scores.astype(float, copy=True)
@@ -43,17 +51,30 @@ def per_user_ranking(scores: np.ndarray, truth: np.ndarray, exclude: np.ndarray 
         relevant = relevant & ~exclude
     n_rel = relevant.sum(1)
     users = np.flatnonzero(n_rel > 0)
-    s, relevant, n_rel = s[users], relevant[users], n_rel[users]
-
-    k = min(k, s.shape[1])
-    top = np.argpartition(-s, k - 1, axis=1)[:, :k]                    # unordered top-k
-    order = np.argsort(-np.take_along_axis(s, top, 1), axis=1, kind="stable")
-    top = np.take_along_axis(top, order, 1)                             # ordered top-k
-    hits = np.take_along_axis(relevant, top, 1)
-    disc = 1.0 / np.log2(np.arange(2, k + 2))
-    dcg = hits @ disc
-    idcg = np.cumsum(disc)[np.minimum(n_rel, k) - 1]
-    return dcg / idcg, hits.sum(1) / n_rel, users
+    n = s.shape[1]
+    k = min(k, n)
+    pos = np.arange(n)
+    disc = np.zeros(n)
+    disc[:k] = 1.0 / np.log2(np.arange(2, k + 2))
+    cum_disc = np.concatenate([[0.0], np.cumsum(disc)])          # cum_disc[j] = sum of discounts of ranks < j
+    cum_in = np.concatenate([[0.0], np.cumsum(pos < k)])         # same for "is inside the top k"
+    dcg, hits = np.zeros(len(users)), np.zeros(len(users))
+    for c0 in range(0, len(users), chunk):
+        u = users[c0:c0 + chunk]
+        order = np.argsort(-s[u], axis=1, kind="stable")
+        ss, rel = np.take_along_axis(s[u], order, 1), np.take_along_axis(relevant[u], order, 1)
+        first = np.ones(ss.shape, bool)                           # first position of a tied group
+        first[:, 1:] = ss[:, 1:] != ss[:, :-1]
+        last = np.ones(ss.shape, bool)                            # last position of a tied group
+        last[:, :-1] = first[:, 1:]
+        start = np.maximum.accumulate(np.where(first, pos, 0), axis=1)
+        end = np.minimum.accumulate(np.where(last, pos, n - 1)[:, ::-1], axis=1)[:, ::-1]
+        size = end - start + 1
+        dcg[c0:c0 + chunk] = (rel * (cum_disc[end + 1] - cum_disc[start]) / size).sum(1)
+        hits[c0:c0 + chunk] = (rel * (cum_in[end + 1] - cum_in[start]) / size).sum(1)
+    n_rel = n_rel[users]
+    idcg = cum_disc[np.minimum(n_rel, k)]
+    return dcg / idcg, hits / n_rel, users
 
 
 def bootstrap_ci(values: np.ndarray, denom: np.ndarray | None = None, n_boot=1000, alpha=0.05, seed=0):

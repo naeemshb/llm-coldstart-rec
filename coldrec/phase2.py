@@ -43,6 +43,13 @@ def per_user_metrics(c, scores) -> dict:
         truth = c.truth if keep is None else np.where(keep, c.truth, 0)
         ndcg, rec, _ = per_user_ranking(scores, truth)
         out[f"ndcg10_{name}"], out[f"recall10_{name}"] = ndcg, rec
+    # NDCG@10 on cold items in the mixed list mostly counts how many cold items reach the top 10
+    # (exposure). Two separate questions instead:
+    #  * coldonly: keep only the user's cold candidates and rank those among themselves (NDCG@5).
+    #    Every order shows the same cold items here, so this is ranking quality alone.
+    #  * ncold10: how many cold items the order puts in the top 10 of the mixed list (exposure alone).
+    out["ndcg5_coldonly"] = per_user_ranking(scores, c.truth, exclude=~c.is_cold, k=5)[0]
+    out["ncold10_list"] = per_user_ranking(scores, np.where(c.is_cold, 5.0, 0.0))[1] * c.is_cold.sum(1)
     return out
 
 
@@ -128,8 +135,10 @@ def main(argv=None):
     cfg, ds, sp, cand, cand_s, cand_stats, users, c, hist = (P[k] for k in (
         "cfg", "ds", "sp", "cand", "cand_s", "cand_stats", "users", "c", "hist"))
 
-    orders = {"hybrid": c.scores, "popularity": c.popularity,
-              "random": np.random.default_rng(args.seed).random(c.scores.shape)}
+    # "random" is a constant score: the tie-aware metric then returns the exact expected value of a
+    # uniformly random order, with no sampling noise.
+    orders = {"hybrid": c.scores, "popularity": c.popularity, "random": np.zeros(c.scores.shape)}
+    ran_model = False
     costs = {"hybrid": dict(fit_seconds=cand_s)}
 
     # ---- untuned LLM -------------------------------------------------------------------------
@@ -141,7 +150,7 @@ def main(argv=None):
             orders["llm-base"] = np.load(base_path)
             costs["llm-base"] = json.load(open(os.path.join(out, "cost_llm_base.json")))
         else:
-            rr = LLMReranker(args.model, ds.items)
+            rr, ran_model = LLMReranker(args.model, ds.items), True
             log(f"scoring {len(users)} users x {args.n_candidates} candidates with the untuned model")
             s, per_user = rr.score_lists(hist, users, cand.items, log)
             np.save(base_path, s)
@@ -171,6 +180,7 @@ def main(argv=None):
             n_va = len(va) if isinstance(va, pd.DataFrame) else {k: len(v) for k, v in va.items()}
             log(f"LoRA training: {len(tr)} examples ({tr.label.mean():.2f} positive), validation {n_va}")
             rr = rr or LLMReranker(args.model, ds.items)
+            ran_model = True
             lora_info = add_lora(rr, r=args.lora_r, alpha=2 * args.lora_r)
             cost, train_log = train_lora(rr, tr, va, lr=args.lr, seed=args.seed, log=log)
             train_log.to_csv(os.path.join(out, "train_log.csv"), index=False)
@@ -189,20 +199,37 @@ def main(argv=None):
     res.to_csv(os.path.join(out, "rerank_metrics.csv"), index=False)
     lines = [f"## Phase 2 reranking: {args.model}, seed {args.seed}\n",
              f"{len(users)} evaluation users, {args.n_candidates} candidates each ({args.cold_slots} cold). "
-             f"NDCG@10 with 95% bootstrap CI over users; relevance judged inside the list.\n",
-             "| Order | NDCG@10 all | NDCG@10 warm | NDCG@10 cold | Recall@10 all |", "|---|---|---|---|---|"]
-    ci = lambda r, m: f"{r[m]:.4f} [{r[m + '_lo']:.4f}, {r[m + '_hi']:.4f}]"
+             f"95% bootstrap CI over users; relevance judged inside the list; tied scores share their rank "
+             f"positions (expected value over random tie-breaking). `random` is the exact expectation of a "
+             f"random order.\n",
+             "Mixed list of all candidates:\n",
+             "| Order | NDCG@10 all | NDCG@10 warm | Recall@10 all | Cold items in the top 10 |", "|---|---|---|---|---|"]
+    ci = lambda r, m, f=".4f": f"{r[m]:{f}} [{r[m + '_lo']:{f}}, {r[m + '_hi']:{f}}]"
     for _, r in res.iterrows():
-        lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'ndcg10_cold')} "
-                     f"| {ci(r, 'recall10_all')} |")
+        lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'recall10_all')} "
+                     f"| {r.ncold10_list:.2f} |")
+    lines += ["", f"Cold items. `NDCG@5 among cold candidates` ranks each user's {args.cold_slots} cold candidates "
+              f"among themselves, so every order shows the same cold items and only their order counts "
+              f"({int(res.users_coldonly.iloc[0])} users with a relevant cold candidate). `NDCG@10 cold in the mixed "
+              f"list` also depends on how many cold items an order lets into the top 10, so it mostly measures "
+              f"exposure: a random order scores well on it.\n",
+              "| Order | NDCG@5 among cold candidates | NDCG@10 cold in the mixed list |", "|---|---|---|"]
+    for _, r in res.iterrows():
+        lines.append(f"| {r.order} | {ci(r, 'ndcg5_coldonly')} | {ci(r, 'ndcg10_cold')} |")
     lines += ["", "Candidate lists (all users): " + json.dumps({k: round(float(v), 4) for k, v in cand_stats.items()}),
               "", "Costs: " + json.dumps(costs, default=float, indent=1)]
     md = "\n".join(lines) + "\n"
     open(os.path.join(out, "summary.md"), "w").write(md)
-    json.dump(dict(args=vars(args), config=cfg, candidates=cand.meta, candidate_stats=cand_stats, costs=costs,
-                   started=started, finished=datetime.now(timezone.utc).isoformat(),
-                   environment=environment_info()), open(os.path.join(out, "run_info.json"), "w"),
-              indent=2, default=float)
+    info_path = os.path.join(out, "run_info.json")
+    info = dict(args=vars(args), config=cfg, candidates=cand.meta, candidate_stats=cand_stats, costs=costs,
+                started=started, finished=datetime.now(timezone.utc).isoformat(), environment=environment_info())
+    if not ran_model and os.path.exists(info_path):
+        # Metrics recomputed from cached scores: keep the record of the run that produced the scores.
+        old = json.load(open(info_path))
+        info = {**old, "candidate_stats": cand_stats,
+                "metrics_recomputed": dict(at=info["finished"], git_commit=info["environment"].get("git_commit"),
+                                           git_dirty=info["environment"].get("git_dirty"))}
+    json.dump(info, open(info_path, "w"), indent=2, default=float)
     log(md)
 
 

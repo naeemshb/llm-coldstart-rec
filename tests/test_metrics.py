@@ -43,3 +43,52 @@ def test_bootstrap_ci_contains_point_and_ratio_form():
     assert lo < p < hi and p == pytest.approx(v.mean())
     p, lo, hi = bootstrap_ci(np.array([2.0, 4.0]), np.array([1.0, 3.0]))
     assert p == pytest.approx(6 / 4)
+
+
+def _random_tiebreak_average(scores, truth, k, draws=4000, seed=0):
+    """Reference: break ties at random many times with an ordinary (tie-free) computation."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(draws):
+        jitter = scores + 1e-9 * rng.random(scores.shape)       # far smaller than any real score gap
+        out.append([x[0] for x in per_user_ranking(jitter, truth, k=k)[:2]])
+    return np.mean(out, 0)
+
+
+def test_constant_scores_equal_the_expected_random_order():
+    truth = np.array([[5, 0, 4, 0, 0, 0, 0, 5]], float)        # 3 relevant of 8
+    ndcg, rec, _ = per_user_ranking(np.zeros((1, 8)), truth, k=3)
+    disc = 1 / np.log2(np.arange(2, 5))
+    # every item is in each top-3 position with probability 1/8
+    assert ndcg[0] == pytest.approx(3 * disc.sum() / 8 / disc.sum())
+    assert rec[0] == pytest.approx(3 / 8)
+    ref = _random_tiebreak_average(np.zeros((1, 8)), truth, k=3)
+    assert ndcg[0] == pytest.approx(ref[0], abs=0.01) and rec[0] == pytest.approx(ref[1], abs=0.01)
+
+
+def test_tied_groups_match_random_tie_breaking_and_ignore_column_order():
+    rng = np.random.default_rng(5)
+    scores = rng.integers(0, 6, size=(1, 30)).astype(float)    # coarse scores: many ties, like bf16 logits
+    truth = np.where(rng.random((1, 30)) < 0.3, 5.0, 0.0)
+    truth[0, 0] = 5.0
+    ndcg, rec, _ = per_user_ranking(scores, truth, k=10)
+    ref = _random_tiebreak_average(scores, truth, k=10)
+    assert ndcg[0] == pytest.approx(ref[0], abs=0.01) and rec[0] == pytest.approx(ref[1], abs=0.01)
+    for seed in range(5):                                       # shuffling the candidates changes nothing
+        perm = np.random.default_rng(seed).permutation(30)
+        n2, r2, _ = per_user_ranking(scores[:, perm], truth[:, perm], k=10)
+        assert n2[0] == pytest.approx(ndcg[0]) and r2[0] == pytest.approx(rec[0])
+
+
+def test_tie_straddling_the_cutoff():
+    # scores 3 | 2 2 2 | 1 with k = 2: the tied group of three shares rank 2 (and ranks 3, 4 outside).
+    truth = np.array([[0, 5, 0, 0, 0]], float)
+    ndcg, rec, _ = per_user_ranking(np.array([[3.0, 2, 2, 2, 1]]), truth, k=2)
+    assert rec[0] == pytest.approx(1 / 3)
+    assert ndcg[0] == pytest.approx((1 / np.log2(3)) / 3)
+
+
+def test_excluded_items_tie_at_the_bottom_and_never_count():
+    truth = np.array([[5, 5, 0, 0]], float)
+    ndcg, rec, _ = per_user_ranking(np.zeros((1, 4)), truth, np.array([[False, True, True, True]]), k=3)
+    assert ndcg[0] == 1.0 and rec[0] == 1.0                     # one candidate, one relevant item

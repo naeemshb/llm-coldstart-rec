@@ -24,6 +24,8 @@ def test_cached_prefix_scoring_matches_full_prompts(rr):
     b = rr.score_pairs([history] * len(cands), cands)
     assert np.allclose(a, b, atol=0.15), (a, b)   # bf16 rounding differs slightly between paths
     assert np.corrcoef(a, b)[0, 1] > 0.99
+    # float32 output layer: scores are not rounded to the bfloat16 grid (steps of 1/16), so no ties
+    assert len(np.unique(a)) == len(cands) and not np.allclose(a * 16, np.round(a * 16))
 
 
 def test_lora_training_step_reduces_loss_on_tiny_set(rr):
