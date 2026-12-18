@@ -59,6 +59,9 @@ def build_candidates(sp: ColdSplit, E: np.ndarray, cfg: dict, seed: int, n=50, c
     rating[:, W], rating[:, C] = F.predict(), F.predict(V_cold)
     score = rating + alpha * pop[None, :]
     score[sp.train != 0] = -np.inf                       # never recommend what the user already rated
+    outside = np.ones(n_items, bool)                     # items in neither group (only in a nested
+    outside[W], outside[C] = False, False                # validation split) are never candidates
+    score[:, outside] = -np.inf
 
     cold_mask = np.zeros(n_items, bool)
     cold_mask[C] = True

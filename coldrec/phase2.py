@@ -35,16 +35,61 @@ from .run import COMMON, CONFIGS, environment_info
 from .split import make_cold_split, pseudo_cold_split
 
 
-def order_metrics(c, scores, seed, n_boot=1000) -> dict:
+def per_user_metrics(c, scores) -> dict:
+    """Per-user NDCG@10 / Recall@10 arrays, keyed "ndcg10_all", "recall10_cold", ... The users behind
+    each array depend only on the ground truth, so two orders of the same lists give paired arrays."""
     out = {}
     for name, keep in [("all", None), ("warm", ~c.is_cold), ("cold", c.is_cold)]:
         truth = c.truth if keep is None else np.where(keep, c.truth, 0)
-        ndcg, rec, users = per_user_ranking(scores, truth)
-        for metric, v in [("ndcg10", ndcg), ("recall10", rec)]:
-            p, lo, hi = bootstrap_ci(v, n_boot=n_boot, seed=seed) if len(v) else (np.nan,) * 3
-            out.update({f"{metric}_{name}": p, f"{metric}_{name}_lo": lo, f"{metric}_{name}_hi": hi})
-        out[f"users_{name}"] = len(users)
+        ndcg, rec, _ = per_user_ranking(scores, truth)
+        out[f"ndcg10_{name}"], out[f"recall10_{name}"] = ndcg, rec
     return out
+
+
+def order_metrics(c, scores, seed, n_boot=1000) -> dict:
+    out = {}
+    for key, v in per_user_metrics(c, scores).items():
+        metric, name = key.split("_")
+        p, lo, hi = bootstrap_ci(v, n_boot=n_boot, seed=seed) if len(v) else (np.nan,) * 3
+        out.update({key: p, f"{key}_lo": lo, f"{key}_hi": hi})
+        out[f"users_{name}"] = len(v)
+    return out
+
+
+def prepare(data_dir, seed, n_candidates, cold_slots, history_len, n_eval_users, log=print) -> dict:
+    """Data, split, candidate lists and the evaluation users of a phase 2 run. Deterministic in its
+    arguments, so the analysis scripts (significance, blend) rebuild exactly the lists a run scored."""
+    cfg = {**COMMON, **CONFIGS["movielens-1m"]}
+    ds = load_movielens_1m(data_dir)
+    sp = make_cold_split(ds.R, cfg["cold_frac"], cfg["warm_test_frac"], seed)
+    E, _ = compute_features("minilm", ds.items)
+    t0 = time.perf_counter()
+    cand = build_candidates(sp, E, cfg, seed, n=n_candidates, cold_slots=cold_slots)
+    cand_s = time.perf_counter() - t0
+    cand_stats = describe(cand)
+    log(f"candidates built in {cand_s:.1f}s: cold share {cand_stats['cold_share']:.2f}, "
+        f"list recall {cand_stats['list_recall']:.3f}")
+    # evaluation users: a random sample of users with >= 1 relevant item inside their list
+    has_rel = np.flatnonzero((cand.truth >= 4).any(1))
+    users = np.sort(np.random.default_rng(seed).choice(has_rel, min(n_eval_users, len(has_rel)), replace=False))
+    hist = eval_histories(ds.ratings, sp, users, history_len)
+    assert all(len(hist.get(u, [])) > 0 for u in users), "an evaluation user has no liked training item"
+    return dict(cfg=cfg, ds=ds, sp=sp, E=E, cand=cand, cand_s=cand_s, cand_stats=cand_stats, users=users,
+                c=subset(cand, users), hist=hist)
+
+
+def implicit_examples(ds, sp, n_train, history_len, seed):
+    """Run 2 training data. Returns (train, seen-user validation, unseen-title validation, held titles).
+    10% of warm titles are held out entirely (never a target, never in a history) to measure how the
+    tuned model treats titles it has not seen, the situation of a cold item; 5% of users are held out
+    of training (`seen` holds all their examples)."""
+    fit_items, held = pseudo_cold_split(sp.warm_items, 0.1, seed)
+    ex = build_training_examples(ds.ratings, sp, int(n_train / 1.63), history_len, seed=seed, exclude_items=held)
+    ex = add_unrated_negatives(ex, sp, fit_items, seed=seed)
+    tr, seen = split_examples_by_user(ex, 0.05, seed=seed)
+    unseen = build_training_examples(ds.ratings, sp, 1300, history_len, seed=seed + 1, only_items=held)
+    unseen = add_unrated_negatives(unseen, sp, held, seed=seed)
+    return tr, seen, unseen, held
 
 
 def main(argv=None):
@@ -76,26 +121,12 @@ def main(argv=None):
                 shutil.copy(os.path.join(args.base_from, f), out)
     log = lambda s: print(s, flush=True)
     started = datetime.now(timezone.utc).isoformat()
-    cfg = {**COMMON, **CONFIGS["movielens-1m"]}
 
     # ---- data, candidates, evaluation users ------------------------------------------------
-    ds = load_movielens_1m(args.data_dir)
-    sp = make_cold_split(ds.R, cfg["cold_frac"], cfg["warm_test_frac"], args.seed)
-    E, _ = compute_features("minilm", ds.items)
-    t0 = time.perf_counter()
-    cand = build_candidates(sp, E, cfg, args.seed, n=args.n_candidates, cold_slots=args.cold_slots)
-    cand_s = time.perf_counter() - t0
-    cand_stats = describe(cand)
-    log(f"candidates built in {cand_s:.1f}s: cold share {cand_stats['cold_share']:.2f}, "
-        f"list recall {cand_stats['list_recall']:.3f}")
-
-    # evaluation users: a random sample of users with >= 1 relevant item inside their list
-    has_rel = np.flatnonzero((cand.truth >= 4).any(1))
-    users = np.sort(np.random.default_rng(args.seed).choice(has_rel, min(args.n_eval_users, len(has_rel)),
-                                                             replace=False))
-    c = subset(cand, users)
-    hist = eval_histories(ds.ratings, sp, users, args.history_len)
-    assert all(len(hist.get(u, [])) > 0 for u in users), "an evaluation user has no liked training item"
+    P = prepare(args.data_dir, args.seed, args.n_candidates, args.cold_slots, args.history_len,
+                args.n_eval_users, log)
+    cfg, ds, sp, cand, cand_s, cand_stats, users, c, hist = (P[k] for k in (
+        "cfg", "ds", "sp", "cand", "cand_s", "cand_stats", "users", "c", "hist"))
 
     orders = {"hybrid": c.scores, "popularity": c.popularity,
               "random": np.random.default_rng(args.seed).random(c.scores.shape)}
@@ -131,17 +162,8 @@ def main(argv=None):
                 tr, va = split_examples_by_user(ex, 0.05, seed=args.seed)
                 va = va.sample(n=min(1000, len(va)), random_state=args.seed)
             else:
-                # Hold out 10% of warm titles entirely (never a target, never in a history) to measure
-                # how the tuned model treats titles it has not seen, the situation of a cold item.
-                fit_items, held = pseudo_cold_split(sp.warm_items, 0.1, args.seed)
-                ex = build_training_examples(ds.ratings, sp, int(args.n_train / 1.63), args.history_len,
-                                             seed=args.seed, exclude_items=held)
-                ex = add_unrated_negatives(ex, sp, fit_items, seed=args.seed)
-                check_examples(ex, sp, ds.ratings)
-                tr, seen = split_examples_by_user(ex, 0.05, seed=args.seed)
-                unseen = build_training_examples(ds.ratings, sp, 1300, args.history_len, seed=args.seed + 1,
-                                                 only_items=held)
-                unseen = add_unrated_negatives(unseen, sp, held, seed=args.seed)
+                tr, seen, unseen, _ = implicit_examples(ds, sp, args.n_train, args.history_len, args.seed)
+                check_examples(pd.concat([tr, seen]), sp, ds.ratings)
                 check_examples(unseen, sp, ds.ratings)
                 va = {"seen": seen.sample(n=min(1000, len(seen)), random_state=args.seed),
                       "unseen": unseen.sample(n=min(1000, len(unseen)), random_state=args.seed)}
