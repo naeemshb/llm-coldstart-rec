@@ -66,6 +66,9 @@
       "ALS"
     ],
     "n_seeds": 20,
+    "extra_k": [
+      17
+    ],
     "k": 25,
     "rls_lambda": 45000,
     "als_lambda": 23,
@@ -79,8 +82,8 @@
     ],
     "center": true
   },
-  "started": "2026-12-18T20:23:23.874955+00:00",
-  "finished": "2026-12-18T20:33:03.595493+00:00",
+  "started": "2026-12-18T20:57:54.425298+00:00",
+  "finished": "2026-12-18T21:09:42.791438+00:00",
   "environment": {
     "python": "3.12.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
@@ -96,7 +99,7 @@
     },
     "cpu": "Apple M3 Pro",
     "memory_gb": 18.0,
-    "git_commit": "05c50940c4b872e4b0645c9536d85333777d2916",
+    "git_commit": "5f6b570b7f547de3d010fdf61ff714efc3ca420e",
     "git_dirty": false
   }
 }

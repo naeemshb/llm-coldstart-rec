@@ -1,8 +1,8 @@
 movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 20270.89it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 20397.23it/s]
   feature genre: dim 18, 0.00s
   feature tfidf: dim 2285, 0.04s
-  feature minilm: dim 384, 2.81s
+  feature minilm: dim 384, 2.79s
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 0 RLS/genre: lambda=1e-05 (val MSE 1.4180)
     seed 0 RLS/tfidf: lambda=3.16228 (val MSE 1.3766)
@@ -12,7 +12,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 0 ALS/genre: lambda=1e-05 (val MSE 2.1855)
     seed 0 ALS/tfidf: lambda=1 (val MSE 2.0773)
     seed 0 ALS/minilm: lambda=1 (val MSE 1.9768)
-  seed 0 ALS done (fit 3.4s)
+  seed 0 ALS done (fit 3.3s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 1 RLS/genre: lambda=1e-05 (val MSE 1.4992)
     seed 1 RLS/tfidf: lambda=1 (val MSE 1.3896)
@@ -32,7 +32,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 2 ALS/genre: lambda=1e-05 (val MSE 2.1278)
     seed 2 ALS/tfidf: lambda=3.16228 (val MSE 2.1010)
     seed 2 ALS/minilm: lambda=0.00316228 (val MSE 1.9041)
-  seed 2 ALS done (fit 3.4s)
+  seed 2 ALS done (fit 3.3s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 3 RLS/genre: lambda=1e-05 (val MSE 1.4869)
     seed 3 RLS/tfidf: lambda=3.16228 (val MSE 1.5150)
@@ -42,7 +42,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 3 ALS/genre: lambda=1e-05 (val MSE 2.1247)
     seed 3 ALS/tfidf: lambda=1 (val MSE 2.1551)
     seed 3 ALS/minilm: lambda=0.00316228 (val MSE 1.9581)
-  seed 3 ALS done (fit 3.4s)
+  seed 3 ALS done (fit 3.3s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 4 RLS/genre: lambda=1e-05 (val MSE 1.3214)
     seed 4 RLS/tfidf: lambda=3.16228 (val MSE 1.3015)
@@ -52,7 +52,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 4 ALS/genre: lambda=1e-05 (val MSE 2.0494)
     seed 4 ALS/tfidf: lambda=1 (val MSE 2.0069)
     seed 4 ALS/minilm: lambda=1 (val MSE 2.0003)
-  seed 4 ALS done (fit 3.3s)
+  seed 4 ALS done (fit 3.4s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 5 RLS/genre: lambda=1e-05 (val MSE 1.4430)
     seed 5 RLS/tfidf: lambda=10 (val MSE 1.4444)
@@ -101,7 +101,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 9 ALS/genre: lambda=1e-05 (val MSE 2.3528)
     seed 9 ALS/tfidf: lambda=1 (val MSE 2.2590)
     seed 9 ALS/minilm: lambda=0.316228 (val MSE 2.1317)
-  seed 9 ALS done (fit 3.4s)
+  seed 9 ALS done (fit 3.2s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 10 RLS/genre: lambda=1e-05 (val MSE 1.3794)
     seed 10 RLS/tfidf: lambda=3.16228 (val MSE 1.3571)
@@ -111,7 +111,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 10 ALS/genre: lambda=1e-05 (val MSE 2.2705)
     seed 10 ALS/tfidf: lambda=3.16228 (val MSE 2.1886)
     seed 10 ALS/minilm: lambda=0.316228 (val MSE 1.9701)
-  seed 10 ALS done (fit 3.4s)
+  seed 10 ALS done (fit 3.3s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 11 RLS/genre: lambda=1e-05 (val MSE 1.5065)
     seed 11 RLS/tfidf: lambda=10 (val MSE 1.5079)
@@ -121,7 +121,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 11 ALS/genre: lambda=1e-05 (val MSE 2.3601)
     seed 11 ALS/tfidf: lambda=3.16228 (val MSE 2.3216)
     seed 11 ALS/minilm: lambda=0.01 (val MSE 2.2453)
-  seed 11 ALS done (fit 3.4s)
+  seed 11 ALS done (fit 3.3s)
     seed 12 RLS/genre: lambda=10 (val MSE 1.4200)
     seed 12 RLS/tfidf: lambda=3.16228 (val MSE 1.3839)
     seed 12 RLS/minilm: lambda=3.16228 (val MSE 1.3616)
@@ -139,7 +139,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 13 ALS/genre: lambda=1e-05 (val MSE 2.1701)
     seed 13 ALS/tfidf: lambda=3.16228 (val MSE 2.1239)
     seed 13 ALS/minilm: lambda=0.316228 (val MSE 2.1503)
-  seed 13 ALS done (fit 3.3s)
+  seed 13 ALS done (fit 3.4s)
     seed 14 RLS/genre: lambda=0.316228 (val MSE 1.4797)
     seed 14 RLS/tfidf: lambda=10 (val MSE 1.4636)
     WARNING: RLS/minilm picked the edge of the lambda grid
@@ -168,7 +168,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 16 ALS/genre: lambda=1e-05 (val MSE 2.0144)
     seed 16 ALS/tfidf: lambda=1 (val MSE 1.9239)
     seed 16 ALS/minilm: lambda=0.1 (val MSE 1.9264)
-  seed 16 ALS done (fit 3.3s)
+  seed 16 ALS done (fit 3.4s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 17 RLS/genre: lambda=1e-05 (val MSE 1.3967)
     seed 17 RLS/tfidf: lambda=1 (val MSE 1.4069)
@@ -178,7 +178,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 17 ALS/genre: lambda=1e-05 (val MSE 2.1638)
     seed 17 ALS/tfidf: lambda=1 (val MSE 2.2169)
     seed 17 ALS/minilm: lambda=1 (val MSE 2.0628)
-  seed 17 ALS done (fit 3.3s)
+  seed 17 ALS done (fit 3.4s)
     WARNING: RLS/genre picked the edge of the lambda grid
     seed 18 RLS/genre: lambda=1e-05 (val MSE 1.4543)
     seed 18 RLS/tfidf: lambda=3.16228 (val MSE 1.4552)
@@ -188,7 +188,7 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
     seed 18 ALS/genre: lambda=1e-05 (val MSE 2.1123)
     seed 18 ALS/tfidf: lambda=3.16228 (val MSE 2.1708)
     seed 18 ALS/minilm: lambda=1 (val MSE 2.1688)
-  seed 18 ALS done (fit 3.4s)
+  seed 18 ALS done (fit 3.3s)
     seed 19 RLS/genre: lambda=31.6228 (val MSE 1.4419)
     seed 19 RLS/tfidf: lambda=3.16228 (val MSE 1.3387)
     seed 19 RLS/minilm: lambda=3.16228 (val MSE 1.3287)
@@ -199,50 +199,52 @@ movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
   seed 19 ALS done (fit 3.3s)
 ## Phase 1 results: movielens-1m (uncentered: RLS and ALS as in the paper)
 
-Mean ± std over 20 split seeds (6040 users, 3706 items). Generated by `python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m`.
+Mean ± std over 20 split seeds (6040 users, 3706 items). Generated by `python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m`. `Error rate (paper)` is the metric of the RLS paper: prediction clipped to the rating range and rounded to the 0.5 grid, wrong when it differs from the held-out rating. Unless a row says otherwise, k = 25.
 
 ### Cold items
 
-| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
-|---|---|---|---|---|---|---|
-| global mean | - | 1.2542 ± 0.0252 |  |  |  |  |
-| user mean | - | 1.0785 ± 0.0215 |  |  |  |  |
-| random | - |  | 0.0274 ± 0.0014 | 0.0135 ± 0.0000 |  |  |
-| content kNN | genre |  | 0.0282 ± 0.0023 | 0.0169 ± 0.0011 | 0.48 ± 0.01 |  |
-| content kNN | tfidf |  | 0.0244 ± 0.0016 | 0.0162 ± 0.0008 | 0.51 ± 0.01 |  |
-| content kNN | minilm |  | 0.0251 ± 0.0015 | 0.0172 ± 0.0007 | 0.49 ± 0.01 |  |
-| text popularity | genre |  | 0.1006 ± 0.0315 | 0.0563 ± 0.0185 | 0.23 ± 0.01 |  |
-| text popularity | tfidf |  | 0.0871 ± 0.0286 | 0.0436 ± 0.0175 | 0.36 ± 0.01 |  |
-| text popularity | minilm |  | 0.1193 ± 0.0387 | 0.0656 ± 0.0239 | 0.24 ± 0.01 |  |
-| oracle popularity (uses test) | - |  | 0.3425 ± 0.0285 | 0.2003 ± 0.0188 |  |  |
-| RLS | none (mean item) | 1.5292 ± 0.0499 |  |  | 0.31 ± 0.02 |  |
-| RLS + map | genre | 1.4522 ± 0.0437 | 0.0733 ± 0.0275 | 0.0360 ± 0.0125 | 0.31 ± 0.02 | 0.07 ± 0.06 |
-| RLS + map + text pop | genre |  | 0.0964 ± 0.0388 | 0.0510 ± 0.0200 |  |  |
-| RLS + map | tfidf | 1.4236 ± 0.0457 | 0.0644 ± 0.0194 | 0.0308 ± 0.0102 | 0.44 ± 0.02 | 0.14 ± 0.03 |
-| RLS + map + text pop | tfidf |  | 0.0801 ± 0.0290 | 0.0404 ± 0.0166 |  |  |
-| RLS + map | minilm | 1.3891 ± 0.0435 | 0.0558 ± 0.0195 | 0.0290 ± 0.0113 | 0.31 ± 0.02 | 0.15 ± 0.03 |
-| RLS + map + text pop | minilm |  | 0.1259 ± 0.0420 | 0.0653 ± 0.0247 |  |  |
-| ALS | none (mean item) | 2.5753 ± 0.0771 |  |  | 3.33 ± 0.05 |  |
-| ALS + map | genre | 2.2071 ± 0.0778 | 0.1036 ± 0.0326 | 0.0529 ± 0.0160 | 3.33 ± 0.05 | 0.38 ± 0.03 |
-| ALS + map + text pop | genre |  | 0.1020 ± 0.0335 | 0.0542 ± 0.0174 |  |  |
-| ALS + map | tfidf | 2.1321 ± 0.0803 | 0.1053 ± 0.0280 | 0.0576 ± 0.0156 | 3.46 ± 0.06 | 0.36 ± 0.04 |
-| ALS + map + text pop | tfidf |  | 0.0995 ± 0.0324 | 0.0507 ± 0.0171 |  |  |
-| ALS + map | minilm | 2.0279 ± 0.0754 | 0.1327 ± 0.0382 | 0.0699 ± 0.0190 | 3.34 ± 0.05 | 0.37 ± 0.03 |
-| ALS + map + text pop | minilm |  | 0.1339 ± 0.0364 | 0.0702 ± 0.0205 |  |  |
+| Method | Feature | MSE | Error rate (paper) | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
+|---|---|---|---|---|---|---|---|
+| global mean | - | 1.2542 ± 0.0252 | 1.0000 ± 0.0000 |  |  |  |  |
+| user mean | - | 1.0785 ± 0.0215 | 0.8106 ± 0.0031 |  |  |  |  |
+| random | - |  |  | 0.0274 ± 0.0014 | 0.0135 ± 0.0000 |  |  |
+| content kNN | genre |  |  | 0.0282 ± 0.0023 | 0.0169 ± 0.0011 | 0.48 ± 0.01 |  |
+| content kNN | tfidf |  |  | 0.0244 ± 0.0016 | 0.0162 ± 0.0008 | 0.52 ± 0.01 |  |
+| content kNN | minilm |  |  | 0.0251 ± 0.0015 | 0.0172 ± 0.0007 | 0.49 ± 0.01 |  |
+| text popularity | genre |  |  | 0.1006 ± 0.0315 | 0.0563 ± 0.0185 | 0.23 ± 0.01 |  |
+| text popularity | tfidf |  |  | 0.0871 ± 0.0286 | 0.0436 ± 0.0175 | 0.37 ± 0.01 |  |
+| text popularity | minilm |  |  | 0.1193 ± 0.0387 | 0.0656 ± 0.0239 | 0.24 ± 0.01 |  |
+| oracle popularity (uses test) | - |  |  | 0.3425 ± 0.0285 | 0.2003 ± 0.0188 |  |  |
+| RLS | none (mean item) | 1.5292 ± 0.0499 | 0.8014 ± 0.0083 |  |  | 0.30 ± 0.01 |  |
+| RLS + map | genre | 1.4522 ± 0.0437 | 0.8357 ± 0.0078 | 0.0733 ± 0.0275 | 0.0360 ± 0.0125 | 0.30 ± 0.01 | 0.07 ± 0.06 |
+| RLS + map + text pop | genre |  |  | 0.0964 ± 0.0388 | 0.0510 ± 0.0200 |  |  |
+| RLS + map | tfidf | 1.4236 ± 0.0457 | 0.8438 ± 0.0080 | 0.0644 ± 0.0194 | 0.0308 ± 0.0102 | 0.44 ± 0.01 | 0.14 ± 0.03 |
+| RLS + map + text pop | tfidf |  |  | 0.0801 ± 0.0290 | 0.0404 ± 0.0166 |  |  |
+| RLS + map | minilm | 1.3891 ± 0.0435 | 0.8457 ± 0.0073 | 0.0558 ± 0.0195 | 0.0290 ± 0.0113 | 0.31 ± 0.01 | 0.15 ± 0.03 |
+| RLS + map + text pop | minilm |  |  | 0.1259 ± 0.0420 | 0.0653 ± 0.0247 |  |  |
+| ALS | none (mean item) | 2.5753 ± 0.0771 | 0.9314 ± 0.0023 |  |  | 3.32 ± 0.04 |  |
+| ALS + map | genre | 2.2071 ± 0.0778 | 0.8997 ± 0.0042 | 0.1036 ± 0.0326 | 0.0529 ± 0.0160 | 3.32 ± 0.04 | 0.38 ± 0.03 |
+| ALS + map + text pop | genre |  |  | 0.1020 ± 0.0335 | 0.0542 ± 0.0174 |  |  |
+| ALS + map | tfidf | 2.1321 ± 0.0803 | 0.8917 ± 0.0043 | 0.1053 ± 0.0280 | 0.0576 ± 0.0156 | 3.45 ± 0.04 | 0.36 ± 0.04 |
+| ALS + map + text pop | tfidf |  |  | 0.0995 ± 0.0324 | 0.0507 ± 0.0171 |  |  |
+| ALS + map | minilm | 2.0279 ± 0.0754 | 0.8871 ± 0.0045 | 0.1327 ± 0.0382 | 0.0699 ± 0.0190 | 3.32 ± 0.04 | 0.37 ± 0.03 |
+| ALS + map + text pop | minilm |  |  | 0.1339 ± 0.0364 | 0.0702 ± 0.0205 |  |  |
 
 ### Warm items
 
-| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
-|---|---|---|---|---|---|---|
-| global mean | - | 1.2478 ± 0.0095 |  |  |  |  |
-| user mean | - | 1.0730 ± 0.0092 |  |  |  |  |
-| popularity | - |  | 0.1226 ± 0.0044 | 0.1097 ± 0.0049 |  |  |
-| RLS | - | 0.9977 ± 0.0136 | 0.0358 ± 0.0047 | 0.0356 ± 0.0038 | 0.31 ± 0.02 |  |
-| ALS | - | 0.8048 ± 0.0064 | 0.1291 ± 0.0036 | 0.1217 ± 0.0037 | 3.33 ± 0.05 |  |
+| Method | Feature | MSE | Error rate (paper) | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
+|---|---|---|---|---|---|---|---|
+| global mean | - | 1.2478 ± 0.0095 | 1.0000 ± 0.0000 |  |  |  |  |
+| user mean | - | 1.0730 ± 0.0092 | 0.8095 ± 0.0017 |  |  |  |  |
+| popularity | - |  |  | 0.1226 ± 0.0044 | 0.1097 ± 0.0049 |  |  |
+| RLS | - | 0.9977 ± 0.0136 | 0.8050 ± 0.0025 | 0.0358 ± 0.0047 | 0.0356 ± 0.0038 | 0.30 ± 0.01 |  |
+| RLS (k=17) | - | 1.0319 ± 0.0313 | 0.8088 ± 0.0029 | 0.0347 ± 0.0040 | 0.0354 ± 0.0038 | 0.29 ± 0.02 |  |
+| ALS | - | 0.8048 ± 0.0064 | 0.7711 ± 0.0015 | 0.1291 ± 0.0036 | 0.1217 ± 0.0037 | 3.32 ± 0.04 |  |
+| ALS (k=17) | - | 0.8068 ± 0.0064 | 0.7720 ± 0.0013 | 0.1279 ± 0.0040 | 0.1208 ± 0.0038 | 3.05 ± 0.03 |  |
 
 ## Paired per-seed differences: movielens-1m (uncentered: RLS and ALS as in the paper)
 
-Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE a negative difference means A is better; `A wins` counts the seeds where A is the better one.
+Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE and error rate (er) a negative difference means A is better; `A wins` counts the seeds where A is the better one.
 
 
 **Does the personalised score add to text popularity?**
@@ -318,6 +320,16 @@ Each row compares A with B on the same split seeds. `A - B` is the mean per-seed
 |---|---|---|---|---|---|---|---|
 | RLS | ALS | warm mse | 0.9977 | 0.8048 | +0.1929 [+0.1869, +0.1992] | < 0.001 | 0 of 20 |
 | RLS | ALS | warm ndcg10 | 0.0358 | 0.1291 | -0.0933 [-0.0958, -0.0907] | < 0.001 | 0 of 20 |
+| RLS | ALS | warm er | 0.8050 | 0.7711 | +0.0339 [+0.0325, +0.0353] | < 0.001 | 0 of 20 |
+| RLS (k=17) | ALS (k=17) | warm er | 0.8088 | 0.7720 | +0.0368 [+0.0356, +0.0380] | < 0.001 | 0 of 20 |
+| RLS (k=17) | ALS (k=17) | warm mse | 1.0319 | 0.8068 | +0.2251 [+0.2128, +0.2387] | < 0.001 | 0 of 20 |
+
+**Rank 17 (the paper's) vs rank 25 on warm items**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS (k=17) | RLS | warm er | 0.8088 | 0.8050 | +0.0038 [+0.0023, +0.0051] | < 0.001 | 3 of 20 |
+| ALS (k=17) | ALS | warm er | 0.7720 | 0.7711 | +0.0009 [+0.0004, +0.0014] | 0.003 | 5 of 20 |
 
 **Factor model vs user mean on warm items**
 

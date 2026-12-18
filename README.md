@@ -106,6 +106,17 @@ mean ± std columns.
    rating that is shrunk for rarely rated items, not by popularity, and full-ranking NDCG rewards
    popularity.
 
+6. **Comparison with the RLS paper** (arXiv:2611.40333, Table 2). The paper reports error rate at
+   k = 17 on an 80/20 split of all ratings (RLS 0.7967, ALS 0.7705); this project reports MSE at
+   k = 25 on warm items only, so the numbers are close but not identical. To connect the two, the
+   warm table also gives the paper's error rate (prediction clipped to 1-5, rounded to the 0.5 grid,
+   wrong when it differs from the held-out rating) at k = 25 and at k = 17. At k = 17 this project
+   gets RLS 0.809 and ALS 0.772: ALS agrees with the paper to 0.002, RLS is 0.012 higher here. The
+   direction is the same as in the paper (ALS more accurate, RLS about ten times faster). For scale,
+   predicting each user's mean rating has error rate 0.810, so on this metric RLS is only slightly
+   better than the user mean (0.805 at k = 25), while its MSE gain over the user mean is clearer
+   (0.998 against 1.073).
+
 Caveat: the ridge-map lambda for genre features sits on the lower edge of the grid in almost every
 seed (the map wants essentially no regularisation with 18 genre columns), and the MiniLM lambda
 touches a grid edge in a few seeds; the run log prints a warning each time.
@@ -207,6 +218,10 @@ Limitations so far: one seed, one model size, one epoch on about 28.5k examples 
 still falling); the base model has seen famous film titles in pretraining, so MovieLens may flatter
 it; held-out ratings are a random sample, not the user's latest ratings, so the history shown to the
 LLM can include movies rated after the one being predicted.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
 
 ## Prior work
 

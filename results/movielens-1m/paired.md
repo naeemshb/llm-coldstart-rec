@@ -1,6 +1,6 @@
 ## Paired per-seed differences: movielens-1m (uncentered: RLS and ALS as in the paper)
 
-Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE a negative difference means A is better; `A wins` counts the seeds where A is the better one.
+Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE and error rate (er) a negative difference means A is better; `A wins` counts the seeds where A is the better one.
 
 
 **Does the personalised score add to text popularity?**
@@ -76,6 +76,16 @@ Each row compares A with B on the same split seeds. `A - B` is the mean per-seed
 |---|---|---|---|---|---|---|---|
 | RLS | ALS | warm mse | 0.9977 | 0.8048 | +0.1929 [+0.1869, +0.1992] | < 0.001 | 0 of 20 |
 | RLS | ALS | warm ndcg10 | 0.0358 | 0.1291 | -0.0933 [-0.0958, -0.0907] | < 0.001 | 0 of 20 |
+| RLS | ALS | warm er | 0.8050 | 0.7711 | +0.0339 [+0.0325, +0.0353] | < 0.001 | 0 of 20 |
+| RLS (k=17) | ALS (k=17) | warm er | 0.8088 | 0.7720 | +0.0368 [+0.0356, +0.0380] | < 0.001 | 0 of 20 |
+| RLS (k=17) | ALS (k=17) | warm mse | 1.0319 | 0.8068 | +0.2251 [+0.2128, +0.2387] | < 0.001 | 0 of 20 |
+
+**Rank 17 (the paper's) vs rank 25 on warm items**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS (k=17) | RLS | warm er | 0.8088 | 0.8050 | +0.0038 [+0.0023, +0.0051] | < 0.001 | 3 of 20 |
+| ALS (k=17) | ALS | warm er | 0.7720 | 0.7711 | +0.0009 [+0.0004, +0.0014] | 0.003 | 5 of 20 |
 
 **Factor model vs user mean on warm items**
 

@@ -1,6 +1,6 @@
 ## Paired per-seed differences: synthetic (centered: user means subtracted before RLS/ALS, so this RLS differs from the paper's)
 
-Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE a negative difference means A is better; `A wins` counts the seeds where A is the better one.
+Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE and error rate (er) a negative difference means A is better; `A wins` counts the seeds where A is the better one.
 
 
 **Does the personalised score add to text popularity?**
@@ -52,6 +52,7 @@ Each row compares A with B on the same split seeds. `A - B` is the mean per-seed
 |---|---|---|---|---|---|---|---|
 | RLS | ALS | warm mse | 1.4768 | 0.8283 | +0.6484 [+0.6195, +0.6782] | 0.061 | 0 of 5 |
 | RLS | ALS | warm ndcg10 | 0.0247 | 0.0747 | -0.0500 [-0.0578, -0.0439] | 0.061 | 0 of 5 |
+| RLS | ALS | warm er | 0.8471 | 0.7840 | +0.0631 [+0.0559, +0.0693] | 0.061 | 0 of 5 |
 
 **Factor model vs user mean on warm items**
 
