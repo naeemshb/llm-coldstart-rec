@@ -1,0 +1,336 @@
+movielens-1m: 6040 users x 3706 items, 1,000,209 ratings
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 20270.89it/s]
+  feature genre: dim 18, 0.00s
+  feature tfidf: dim 2285, 0.04s
+  feature minilm: dim 384, 2.81s
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 0 RLS/genre: lambda=1e-05 (val MSE 1.4180)
+    seed 0 RLS/tfidf: lambda=3.16228 (val MSE 1.3766)
+    seed 0 RLS/minilm: lambda=3.16228 (val MSE 1.3563)
+  seed 0 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 0 ALS/genre: lambda=1e-05 (val MSE 2.1855)
+    seed 0 ALS/tfidf: lambda=1 (val MSE 2.0773)
+    seed 0 ALS/minilm: lambda=1 (val MSE 1.9768)
+  seed 0 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 1 RLS/genre: lambda=1e-05 (val MSE 1.4992)
+    seed 1 RLS/tfidf: lambda=1 (val MSE 1.3896)
+    seed 1 RLS/minilm: lambda=0.316228 (val MSE 1.3507)
+  seed 1 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 1 ALS/genre: lambda=1e-05 (val MSE 2.3819)
+    seed 1 ALS/tfidf: lambda=1 (val MSE 2.2095)
+    seed 1 ALS/minilm: lambda=0.1 (val MSE 2.0664)
+  seed 1 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 2 RLS/genre: lambda=1e-05 (val MSE 1.4714)
+    seed 2 RLS/tfidf: lambda=3.16228 (val MSE 1.4377)
+    seed 2 RLS/minilm: lambda=0.1 (val MSE 1.3955)
+  seed 2 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 2 ALS/genre: lambda=1e-05 (val MSE 2.1278)
+    seed 2 ALS/tfidf: lambda=3.16228 (val MSE 2.1010)
+    seed 2 ALS/minilm: lambda=0.00316228 (val MSE 1.9041)
+  seed 2 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 3 RLS/genre: lambda=1e-05 (val MSE 1.4869)
+    seed 3 RLS/tfidf: lambda=3.16228 (val MSE 1.5150)
+    seed 3 RLS/minilm: lambda=0.0316228 (val MSE 1.4231)
+  seed 3 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 3 ALS/genre: lambda=1e-05 (val MSE 2.1247)
+    seed 3 ALS/tfidf: lambda=1 (val MSE 2.1551)
+    seed 3 ALS/minilm: lambda=0.00316228 (val MSE 1.9581)
+  seed 3 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 4 RLS/genre: lambda=1e-05 (val MSE 1.3214)
+    seed 4 RLS/tfidf: lambda=3.16228 (val MSE 1.3015)
+    seed 4 RLS/minilm: lambda=1 (val MSE 1.3166)
+  seed 4 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 4 ALS/genre: lambda=1e-05 (val MSE 2.0494)
+    seed 4 ALS/tfidf: lambda=1 (val MSE 2.0069)
+    seed 4 ALS/minilm: lambda=1 (val MSE 2.0003)
+  seed 4 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 5 RLS/genre: lambda=1e-05 (val MSE 1.4430)
+    seed 5 RLS/tfidf: lambda=10 (val MSE 1.4444)
+    seed 5 RLS/minilm: lambda=1 (val MSE 1.4184)
+  seed 5 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 5 ALS/genre: lambda=1e-05 (val MSE 2.1919)
+    seed 5 ALS/tfidf: lambda=3.16228 (val MSE 2.1835)
+    seed 5 ALS/minilm: lambda=1 (val MSE 2.0760)
+  seed 5 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 6 RLS/genre: lambda=1e-05 (val MSE 1.4142)
+    seed 6 RLS/tfidf: lambda=1 (val MSE 1.3356)
+    seed 6 RLS/minilm: lambda=3.16228 (val MSE 1.3502)
+  seed 6 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 6 ALS/genre: lambda=1e-05 (val MSE 2.1240)
+    seed 6 ALS/tfidf: lambda=1 (val MSE 1.9309)
+    seed 6 ALS/minilm: lambda=1 (val MSE 2.0039)
+  seed 6 ALS done (fit 3.4s)
+    seed 7 RLS/genre: lambda=3.16228 (val MSE 1.5336)
+    seed 7 RLS/tfidf: lambda=3.16228 (val MSE 1.5165)
+    seed 7 RLS/minilm: lambda=1 (val MSE 1.4463)
+  seed 7 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 7 ALS/genre: lambda=1e-05 (val MSE 2.3920)
+    seed 7 ALS/tfidf: lambda=1 (val MSE 2.2749)
+    seed 7 ALS/minilm: lambda=0.316228 (val MSE 2.0758)
+  seed 7 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 8 RLS/genre: lambda=1e-05 (val MSE 1.3966)
+    seed 8 RLS/tfidf: lambda=1 (val MSE 1.3513)
+    seed 8 RLS/minilm: lambda=1 (val MSE 1.3540)
+  seed 8 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 8 ALS/genre: lambda=1e-05 (val MSE 2.0533)
+    seed 8 ALS/tfidf: lambda=1 (val MSE 1.8336)
+    seed 8 ALS/minilm: lambda=0.316228 (val MSE 1.9046)
+  seed 8 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 9 RLS/genre: lambda=1e-05 (val MSE 1.5151)
+    seed 9 RLS/tfidf: lambda=1 (val MSE 1.4574)
+    seed 9 RLS/minilm: lambda=0.316228 (val MSE 1.4360)
+  seed 9 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 9 ALS/genre: lambda=1e-05 (val MSE 2.3528)
+    seed 9 ALS/tfidf: lambda=1 (val MSE 2.2590)
+    seed 9 ALS/minilm: lambda=0.316228 (val MSE 2.1317)
+  seed 9 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 10 RLS/genre: lambda=1e-05 (val MSE 1.3794)
+    seed 10 RLS/tfidf: lambda=3.16228 (val MSE 1.3571)
+    seed 10 RLS/minilm: lambda=1 (val MSE 1.2969)
+  seed 10 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 10 ALS/genre: lambda=1e-05 (val MSE 2.2705)
+    seed 10 ALS/tfidf: lambda=3.16228 (val MSE 2.1886)
+    seed 10 ALS/minilm: lambda=0.316228 (val MSE 1.9701)
+  seed 10 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 11 RLS/genre: lambda=1e-05 (val MSE 1.5065)
+    seed 11 RLS/tfidf: lambda=10 (val MSE 1.5079)
+    seed 11 RLS/minilm: lambda=1 (val MSE 1.4759)
+  seed 11 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 11 ALS/genre: lambda=1e-05 (val MSE 2.3601)
+    seed 11 ALS/tfidf: lambda=3.16228 (val MSE 2.3216)
+    seed 11 ALS/minilm: lambda=0.01 (val MSE 2.2453)
+  seed 11 ALS done (fit 3.4s)
+    seed 12 RLS/genre: lambda=10 (val MSE 1.4200)
+    seed 12 RLS/tfidf: lambda=3.16228 (val MSE 1.3839)
+    seed 12 RLS/minilm: lambda=3.16228 (val MSE 1.3616)
+  seed 12 RLS done (fit 0.3s)
+    seed 12 ALS/genre: lambda=3.16228 (val MSE 2.3151)
+    seed 12 ALS/tfidf: lambda=3.16228 (val MSE 2.0822)
+    seed 12 ALS/minilm: lambda=1 (val MSE 2.0566)
+  seed 12 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 13 RLS/genre: lambda=1e-05 (val MSE 1.3758)
+    seed 13 RLS/tfidf: lambda=3.16228 (val MSE 1.4078)
+    seed 13 RLS/minilm: lambda=1 (val MSE 1.3816)
+  seed 13 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 13 ALS/genre: lambda=1e-05 (val MSE 2.1701)
+    seed 13 ALS/tfidf: lambda=3.16228 (val MSE 2.1239)
+    seed 13 ALS/minilm: lambda=0.316228 (val MSE 2.1503)
+  seed 13 ALS done (fit 3.3s)
+    seed 14 RLS/genre: lambda=0.316228 (val MSE 1.4797)
+    seed 14 RLS/tfidf: lambda=10 (val MSE 1.4636)
+    WARNING: RLS/minilm picked the edge of the lambda grid
+    seed 14 RLS/minilm: lambda=1e-05 (val MSE 1.3791)
+  seed 14 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 14 ALS/genre: lambda=1e-05 (val MSE 2.2271)
+    seed 14 ALS/tfidf: lambda=3.16228 (val MSE 2.1511)
+    WARNING: ALS/minilm picked the edge of the lambda grid
+    seed 14 ALS/minilm: lambda=1e-05 (val MSE 1.9682)
+  seed 14 ALS done (fit 3.3s)
+    seed 15 RLS/genre: lambda=31.6228 (val MSE 1.3780)
+    seed 15 RLS/tfidf: lambda=10 (val MSE 1.3528)
+    seed 15 RLS/minilm: lambda=10 (val MSE 1.3621)
+  seed 15 RLS done (fit 0.3s)
+    seed 15 ALS/genre: lambda=10 (val MSE 2.2491)
+    seed 15 ALS/tfidf: lambda=1 (val MSE 2.0865)
+    seed 15 ALS/minilm: lambda=1 (val MSE 2.1194)
+  seed 15 ALS done (fit 3.4s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 16 RLS/genre: lambda=1e-05 (val MSE 1.4973)
+    seed 16 RLS/tfidf: lambda=1 (val MSE 1.4403)
+    seed 16 RLS/minilm: lambda=0.316228 (val MSE 1.4719)
+  seed 16 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 16 ALS/genre: lambda=1e-05 (val MSE 2.0144)
+    seed 16 ALS/tfidf: lambda=1 (val MSE 1.9239)
+    seed 16 ALS/minilm: lambda=0.1 (val MSE 1.9264)
+  seed 16 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 17 RLS/genre: lambda=1e-05 (val MSE 1.3967)
+    seed 17 RLS/tfidf: lambda=1 (val MSE 1.4069)
+    seed 17 RLS/minilm: lambda=1 (val MSE 1.3177)
+  seed 17 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 17 ALS/genre: lambda=1e-05 (val MSE 2.1638)
+    seed 17 ALS/tfidf: lambda=1 (val MSE 2.2169)
+    seed 17 ALS/minilm: lambda=1 (val MSE 2.0628)
+  seed 17 ALS done (fit 3.3s)
+    WARNING: RLS/genre picked the edge of the lambda grid
+    seed 18 RLS/genre: lambda=1e-05 (val MSE 1.4543)
+    seed 18 RLS/tfidf: lambda=3.16228 (val MSE 1.4552)
+    seed 18 RLS/minilm: lambda=3.16228 (val MSE 1.4723)
+  seed 18 RLS done (fit 0.3s)
+    WARNING: ALS/genre picked the edge of the lambda grid
+    seed 18 ALS/genre: lambda=1e-05 (val MSE 2.1123)
+    seed 18 ALS/tfidf: lambda=3.16228 (val MSE 2.1708)
+    seed 18 ALS/minilm: lambda=1 (val MSE 2.1688)
+  seed 18 ALS done (fit 3.4s)
+    seed 19 RLS/genre: lambda=31.6228 (val MSE 1.4419)
+    seed 19 RLS/tfidf: lambda=3.16228 (val MSE 1.3387)
+    seed 19 RLS/minilm: lambda=3.16228 (val MSE 1.3287)
+  seed 19 RLS done (fit 0.3s)
+    seed 19 ALS/genre: lambda=1 (val MSE 2.1669)
+    seed 19 ALS/tfidf: lambda=3.16228 (val MSE 2.0242)
+    seed 19 ALS/minilm: lambda=3.16228 (val MSE 1.9756)
+  seed 19 ALS done (fit 3.3s)
+## Phase 1 results: movielens-1m (uncentered: RLS and ALS as in the paper)
+
+Mean ± std over 20 split seeds (6040 users, 3706 items). Generated by `python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m`.
+
+### Cold items
+
+| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
+|---|---|---|---|---|---|---|
+| global mean | - | 1.2542 ± 0.0252 |  |  |  |  |
+| user mean | - | 1.0785 ± 0.0215 |  |  |  |  |
+| random | - |  | 0.0274 ± 0.0014 | 0.0135 ± 0.0000 |  |  |
+| content kNN | genre |  | 0.0282 ± 0.0023 | 0.0169 ± 0.0011 | 0.48 ± 0.01 |  |
+| content kNN | tfidf |  | 0.0244 ± 0.0016 | 0.0162 ± 0.0008 | 0.51 ± 0.01 |  |
+| content kNN | minilm |  | 0.0251 ± 0.0015 | 0.0172 ± 0.0007 | 0.49 ± 0.01 |  |
+| text popularity | genre |  | 0.1006 ± 0.0315 | 0.0563 ± 0.0185 | 0.23 ± 0.01 |  |
+| text popularity | tfidf |  | 0.0871 ± 0.0286 | 0.0436 ± 0.0175 | 0.36 ± 0.01 |  |
+| text popularity | minilm |  | 0.1193 ± 0.0387 | 0.0656 ± 0.0239 | 0.24 ± 0.01 |  |
+| oracle popularity (uses test) | - |  | 0.3425 ± 0.0285 | 0.2003 ± 0.0188 |  |  |
+| RLS | none (mean item) | 1.5292 ± 0.0499 |  |  | 0.31 ± 0.02 |  |
+| RLS + map | genre | 1.4522 ± 0.0437 | 0.0733 ± 0.0275 | 0.0360 ± 0.0125 | 0.31 ± 0.02 | 0.07 ± 0.06 |
+| RLS + map + text pop | genre |  | 0.0964 ± 0.0388 | 0.0510 ± 0.0200 |  |  |
+| RLS + map | tfidf | 1.4236 ± 0.0457 | 0.0644 ± 0.0194 | 0.0308 ± 0.0102 | 0.44 ± 0.02 | 0.14 ± 0.03 |
+| RLS + map + text pop | tfidf |  | 0.0801 ± 0.0290 | 0.0404 ± 0.0166 |  |  |
+| RLS + map | minilm | 1.3891 ± 0.0435 | 0.0558 ± 0.0195 | 0.0290 ± 0.0113 | 0.31 ± 0.02 | 0.15 ± 0.03 |
+| RLS + map + text pop | minilm |  | 0.1259 ± 0.0420 | 0.0653 ± 0.0247 |  |  |
+| ALS | none (mean item) | 2.5753 ± 0.0771 |  |  | 3.33 ± 0.05 |  |
+| ALS + map | genre | 2.2071 ± 0.0778 | 0.1036 ± 0.0326 | 0.0529 ± 0.0160 | 3.33 ± 0.05 | 0.38 ± 0.03 |
+| ALS + map + text pop | genre |  | 0.1020 ± 0.0335 | 0.0542 ± 0.0174 |  |  |
+| ALS + map | tfidf | 2.1321 ± 0.0803 | 0.1053 ± 0.0280 | 0.0576 ± 0.0156 | 3.46 ± 0.06 | 0.36 ± 0.04 |
+| ALS + map + text pop | tfidf |  | 0.0995 ± 0.0324 | 0.0507 ± 0.0171 |  |  |
+| ALS + map | minilm | 2.0279 ± 0.0754 | 0.1327 ± 0.0382 | 0.0699 ± 0.0190 | 3.34 ± 0.05 | 0.37 ± 0.03 |
+| ALS + map + text pop | minilm |  | 0.1339 ± 0.0364 | 0.0702 ± 0.0205 |  |  |
+
+### Warm items
+
+| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
+|---|---|---|---|---|---|---|
+| global mean | - | 1.2478 ± 0.0095 |  |  |  |  |
+| user mean | - | 1.0730 ± 0.0092 |  |  |  |  |
+| popularity | - |  | 0.1226 ± 0.0044 | 0.1097 ± 0.0049 |  |  |
+| RLS | - | 0.9977 ± 0.0136 | 0.0358 ± 0.0047 | 0.0356 ± 0.0038 | 0.31 ± 0.02 |  |
+| ALS | - | 0.8048 ± 0.0064 | 0.1291 ± 0.0036 | 0.1217 ± 0.0037 | 3.33 ± 0.05 |  |
+
+## Paired per-seed differences: movielens-1m (uncentered: RLS and ALS as in the paper)
+
+Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a 95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE a negative difference means A is better; `A wins` counts the seeds where A is the better one.
+
+
+**Does the personalised score add to text popularity?**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map + text pop / genre | text popularity / genre | cold ndcg10 | 0.0964 | 0.1006 | -0.0043 [-0.0124, +0.0038] | 0.342 | 6 of 20 |
+| RLS + map + text pop / tfidf | text popularity / tfidf | cold ndcg10 | 0.0801 | 0.0871 | -0.0070 [-0.0182, +0.0024] | 0.244 | 7 of 20 |
+| RLS + map + text pop / minilm | text popularity / minilm | cold ndcg10 | 0.1259 | 0.1193 | +0.0066 [-0.0026, +0.0171] | 0.229 | 10 of 20 |
+| ALS + map + text pop / genre | text popularity / genre | cold ndcg10 | 0.1020 | 0.1006 | +0.0013 [-0.0074, +0.0097] | 0.778 | 13 of 20 |
+| ALS + map + text pop / tfidf | text popularity / tfidf | cold ndcg10 | 0.0995 | 0.0871 | +0.0123 [+0.0050, +0.0201] | 0.004 | 15 of 20 |
+| ALS + map + text pop / minilm | text popularity / minilm | cold ndcg10 | 0.1339 | 0.1193 | +0.0146 [+0.0058, +0.0245] | 0.004 | 13 of 20 |
+
+**Personalised score alone vs text popularity**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map / genre | text popularity / genre | cold ndcg10 | 0.0733 | 0.1006 | -0.0273 [-0.0420, -0.0136] | < 0.001 | 3 of 20 |
+| RLS + map / tfidf | text popularity / tfidf | cold ndcg10 | 0.0644 | 0.0871 | -0.0228 [-0.0348, -0.0113] | 0.001 | 2 of 20 |
+| RLS + map / minilm | text popularity / minilm | cold ndcg10 | 0.0558 | 0.1193 | -0.0635 [-0.0814, -0.0454] | < 0.001 | 0 of 20 |
+| ALS + map / genre | text popularity / genre | cold ndcg10 | 0.1036 | 0.1006 | +0.0030 [-0.0083, +0.0139] | 0.611 | 12 of 20 |
+| ALS + map / tfidf | text popularity / tfidf | cold ndcg10 | 0.1053 | 0.0871 | +0.0182 [+0.0101, +0.0261] | < 0.001 | 17 of 20 |
+| ALS + map / minilm | text popularity / minilm | cold ndcg10 | 0.1327 | 0.1193 | +0.0134 [+0.0011, +0.0264] | 0.059 | 12 of 20 |
+
+**Text popularity vs random**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| text popularity / genre | random | cold ndcg10 | 0.1006 | 0.0274 | +0.0732 [+0.0595, +0.0869] | < 0.001 | 20 of 20 |
+| text popularity / tfidf | random | cold ndcg10 | 0.0871 | 0.0274 | +0.0597 [+0.0476, +0.0725] | < 0.001 | 20 of 20 |
+| text popularity / minilm | random | cold ndcg10 | 0.1193 | 0.0274 | +0.0919 [+0.0748, +0.1088] | < 0.001 | 20 of 20 |
+
+**MiniLM vs genre features**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map / minilm | RLS + map / genre | cold ndcg10 | 0.0558 | 0.0733 | -0.0175 [-0.0278, -0.0070] | 0.006 | 5 of 20 |
+| ALS + map / minilm | ALS + map / genre | cold ndcg10 | 0.1327 | 0.1036 | +0.0291 [+0.0156, +0.0452] | < 0.001 | 17 of 20 |
+| text popularity / minilm | text popularity / genre | cold ndcg10 | 0.1193 | 0.1006 | +0.0187 [+0.0056, +0.0316] | 0.013 | 12 of 20 |
+
+**MiniLM vs TF-IDF features**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map / minilm | RLS + map / tfidf | cold ndcg10 | 0.0558 | 0.0644 | -0.0086 [-0.0192, +0.0032] | 0.156 | 6 of 20 |
+| ALS + map / minilm | ALS + map / tfidf | cold ndcg10 | 0.1327 | 0.1053 | +0.0274 [+0.0121, +0.0413] | 0.003 | 17 of 20 |
+
+**Does the map lower cold rating error below the user mean?**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map / genre | user mean | cold mse | 1.4522 | 1.0785 | +0.3737 [+0.3513, +0.3957] | < 0.001 | 0 of 20 |
+| RLS + map / tfidf | user mean | cold mse | 1.4236 | 1.0785 | +0.3451 [+0.3216, +0.3671] | < 0.001 | 0 of 20 |
+| RLS + map / minilm | user mean | cold mse | 1.3891 | 1.0785 | +0.3106 [+0.2889, +0.3319] | < 0.001 | 0 of 20 |
+| ALS + map / genre | user mean | cold mse | 2.2071 | 1.0785 | +1.1286 [+1.0937, +1.1662] | < 0.001 | 0 of 20 |
+| ALS + map / tfidf | user mean | cold mse | 2.1321 | 1.0785 | +1.0535 [+1.0187, +1.0906] | < 0.001 | 0 of 20 |
+| ALS + map / minilm | user mean | cold mse | 2.0279 | 1.0785 | +0.9494 [+0.9162, +0.9872] | < 0.001 | 0 of 20 |
+
+**Does the map lower cold rating error below the no-content fallback?**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS + map / genre | RLS / none (mean item) | cold mse | 1.4522 | 1.5292 | -0.0769 [-0.0864, -0.0680] | < 0.001 | 20 of 20 |
+| RLS + map / tfidf | RLS / none (mean item) | cold mse | 1.4236 | 1.5292 | -0.1056 [-0.1175, -0.0933] | < 0.001 | 20 of 20 |
+| RLS + map / minilm | RLS / none (mean item) | cold mse | 1.3891 | 1.5292 | -0.1401 [-0.1511, -0.1284] | < 0.001 | 20 of 20 |
+| ALS + map / genre | ALS / none (mean item) | cold mse | 2.2071 | 2.5753 | -0.3682 [-0.3907, -0.3461] | < 0.001 | 20 of 20 |
+| ALS + map / tfidf | ALS / none (mean item) | cold mse | 2.1321 | 2.5753 | -0.4433 [-0.4693, -0.4152] | < 0.001 | 20 of 20 |
+| ALS + map / minilm | ALS / none (mean item) | cold mse | 2.0279 | 2.5753 | -0.5474 [-0.5803, -0.5138] | < 0.001 | 20 of 20 |
+
+**RLS vs ALS on warm items**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS | ALS | warm mse | 0.9977 | 0.8048 | +0.1929 [+0.1869, +0.1992] | < 0.001 | 0 of 20 |
+| RLS | ALS | warm ndcg10 | 0.0358 | 0.1291 | -0.0933 [-0.0958, -0.0907] | < 0.001 | 0 of 20 |
+
+**Factor model vs user mean on warm items**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS | user mean | warm mse | 0.9977 | 1.0730 | -0.0752 [-0.0814, -0.0694] | < 0.001 | 20 of 20 |
+| ALS | user mean | warm mse | 0.8048 | 1.0730 | -0.2682 [-0.2716, -0.2649] | < 0.001 | 20 of 20 |
+
+**Factor model vs popularity on warm items**
+
+| A | B | Metric | A | B | A - B [95% CI] | p | A wins |
+|---|---|---|---|---|---|---|---|
+| RLS | popularity | warm ndcg10 | 0.0358 | 0.1226 | -0.0868 [-0.0894, -0.0837] | < 0.001 | 0 of 20 |
+| ALS | popularity | warm ndcg10 | 0.1291 | 0.1226 | +0.0065 [+0.0052, +0.0079] | < 0.001 | 20 of 20 |
+
+wrote results/movielens-1m/

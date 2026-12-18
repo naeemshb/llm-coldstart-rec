@@ -7,40 +7,40 @@ Centered = user means subtracted before fitting and added back at prediction. Ce
 
 | Method | Feature | Variant | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
 |---|---|---|---|---|---|---|---|
-| RLS + map + text pop | genre | uncentered (paper) |  | 0.0954 ± 0.0499 | 0.0473 ± 0.0224 |  |  |
-| RLS + map + text pop | genre | centered |  | 0.0854 ± 0.0269 | 0.0453 ± 0.0137 |  |  |
-| RLS + map + text pop | minilm | uncentered (paper) |  | 0.1128 ± 0.0370 | 0.0591 ± 0.0189 |  |  |
-| RLS + map + text pop | minilm | centered |  | 0.1092 ± 0.0252 | 0.0609 ± 0.0208 |  |  |
-| RLS + map + text pop | tfidf | uncentered (paper) |  | 0.0540 ± 0.0164 | 0.0263 ± 0.0087 |  |  |
-| RLS + map + text pop | tfidf | centered |  | 0.0680 ± 0.0200 | 0.0349 ± 0.0100 |  |  |
-| RLS + map | genre | uncentered (paper) | 1.4389 ± 0.0417 | 0.0777 ± 0.0276 | 0.0372 ± 0.0118 | 0.3196 ± 0.0156 | 0.0706 ± 0.0298 |
-| RLS + map | genre | centered | 1.0717 ± 0.0162 | 0.0386 ± 0.0085 | 0.0201 ± 0.0043 | 0.3896 ± 0.0231 | -0.1656 ± 0.0344 |
-| RLS + map | minilm | uncentered (paper) | 1.3840 ± 0.0382 | 0.0480 ± 0.0336 | 0.0257 ± 0.0186 | 0.3245 ± 0.0156 | 0.1256 ± 0.0124 |
-| RLS + map | minilm | centered | 1.0697 ± 0.0163 | 0.0287 ± 0.0043 | 0.0143 ± 0.0018 | 0.3944 ± 0.0233 | -0.0419 ± 0.0100 |
-| RLS + map | tfidf | uncentered (paper) | 1.4125 ± 0.0390 | 0.0471 ± 0.0129 | 0.0241 ± 0.0084 | 0.4556 ± 0.0175 | 0.1237 ± 0.0114 |
-| RLS + map | tfidf | centered | 1.0700 ± 0.0161 | 0.0350 ± 0.0044 | 0.0172 ± 0.0023 | 0.5241 ± 0.0259 | -0.0601 ± 0.0241 |
-| RLS | none (mean item) | uncentered (paper) | 1.5081 ± 0.0452 |  |  | 0.3192 ± 0.0157 |  |
-| RLS | none (mean item) | centered | 1.0744 ± 0.0163 |  |  | 0.3892 ± 0.0230 |  |
-| ALS + map + text pop | genre | uncentered (paper) |  | 0.1059 ± 0.0359 | 0.0534 ± 0.0191 |  |  |
-| ALS + map + text pop | genre | centered |  | 0.0960 ± 0.0362 | 0.0479 ± 0.0160 |  |  |
-| ALS + map + text pop | minilm | uncentered (paper) |  | 0.1147 ± 0.0239 | 0.0629 ± 0.0178 |  |  |
-| ALS + map + text pop | minilm | centered |  | 0.1213 ± 0.0335 | 0.0618 ± 0.0181 |  |  |
-| ALS + map + text pop | tfidf | uncentered (paper) |  | 0.0694 ± 0.0185 | 0.0387 ± 0.0135 |  |  |
-| ALS + map + text pop | tfidf | centered |  | 0.0743 ± 0.0238 | 0.0391 ± 0.0140 |  |  |
-| ALS + map | genre | uncentered (paper) | 2.1891 ± 0.0625 | 0.1092 ± 0.0349 | 0.0541 ± 0.0187 | 3.2950 ± 0.0378 | 0.3709 ± 0.0290 |
-| ALS + map | genre | centered | 1.0446 ± 0.0106 | 0.0519 ± 0.0223 | 0.0278 ± 0.0097 | 2.1359 ± 0.0398 | -0.2003 ± 0.0244 |
-| ALS + map | minilm | uncentered (paper) | 2.0507 ± 0.0535 | 0.1187 ± 0.0430 | 0.0639 ± 0.0215 | 3.3007 ± 0.0382 | 0.3404 ± 0.0164 |
-| ALS + map | minilm | centered | 1.0127 ± 0.0107 | 0.0349 ± 0.0160 | 0.0179 ± 0.0071 | 2.1409 ± 0.0404 | -0.1140 ± 0.0122 |
-| ALS + map | tfidf | uncentered (paper) | 2.1344 ± 0.0534 | 0.0811 ± 0.0152 | 0.0462 ± 0.0108 | 3.4316 ± 0.0371 | 0.3314 ± 0.0281 |
-| ALS + map | tfidf | centered | 1.0166 ± 0.0095 | 0.0498 ± 0.0124 | 0.0261 ± 0.0058 | 2.2734 ± 0.0419 | -0.1251 ± 0.0170 |
-| ALS | none (mean item) | uncentered (paper) | 2.5314 ± 0.0384 |  |  | 3.2947 ± 0.0378 |  |
-| ALS | none (mean item) | centered | 1.0824 ± 0.0136 |  |  | 2.1355 ± 0.0398 |  |
+| RLS + map + text pop | genre | uncentered (paper) |  | 0.0964 ± 0.0388 | 0.0510 ± 0.0200 |  |  |
+| RLS + map + text pop | genre | centered |  | 0.0977 ± 0.0297 | 0.0542 ± 0.0180 |  |  |
+| RLS + map + text pop | minilm | uncentered (paper) |  | 0.1259 ± 0.0420 | 0.0653 ± 0.0247 |  |  |
+| RLS + map + text pop | minilm | centered |  | 0.1211 ± 0.0369 | 0.0664 ± 0.0210 |  |  |
+| RLS + map + text pop | tfidf | uncentered (paper) |  | 0.0801 ± 0.0290 | 0.0404 ± 0.0166 |  |  |
+| RLS + map + text pop | tfidf | centered |  | 0.0886 ± 0.0275 | 0.0424 ± 0.0131 |  |  |
+| RLS + map | genre | uncentered (paper) | 1.4522 ± 0.0437 | 0.0733 ± 0.0275 | 0.0360 ± 0.0125 | 0.3080 ± 0.0158 | 0.0680 ± 0.0573 |
+| RLS + map | genre | centered | 1.0759 ± 0.0212 | 0.0395 ± 0.0081 | 0.0200 ± 0.0045 | 0.3675 ± 0.0121 | -0.1600 ± 0.0376 |
+| RLS + map | minilm | uncentered (paper) | 1.3891 ± 0.0435 | 0.0558 ± 0.0195 | 0.0290 ± 0.0113 | 0.3127 ± 0.0158 | 0.1515 ± 0.0335 |
+| RLS + map | minilm | centered | 1.0737 ± 0.0211 | 0.0312 ± 0.0047 | 0.0151 ± 0.0019 | 0.3722 ± 0.0121 | -0.0501 ± 0.0291 |
+| RLS + map | tfidf | uncentered (paper) | 1.4236 ± 0.0457 | 0.0644 ± 0.0194 | 0.0308 ± 0.0102 | 0.4383 ± 0.0161 | 0.1416 ± 0.0300 |
+| RLS + map | tfidf | centered | 1.0739 ± 0.0210 | 0.0386 ± 0.0052 | 0.0183 ± 0.0027 | 0.4980 ± 0.0122 | -0.0719 ± 0.0434 |
+| RLS | none (mean item) | uncentered (paper) | 1.5292 ± 0.0499 |  |  | 0.3077 ± 0.0158 |  |
+| RLS | none (mean item) | centered | 1.0786 ± 0.0214 |  |  | 0.3672 ± 0.0121 |  |
+| ALS + map + text pop | genre | uncentered (paper) |  | 0.1020 ± 0.0335 | 0.0542 ± 0.0174 |  |  |
+| ALS + map + text pop | genre | centered |  | 0.0973 ± 0.0329 | 0.0526 ± 0.0177 |  |  |
+| ALS + map + text pop | minilm | uncentered (paper) |  | 0.1339 ± 0.0364 | 0.0702 ± 0.0205 |  |  |
+| ALS + map + text pop | minilm | centered |  | 0.1341 ± 0.0445 | 0.0673 ± 0.0228 |  |  |
+| ALS + map + text pop | tfidf | uncentered (paper) |  | 0.0995 ± 0.0324 | 0.0507 ± 0.0171 |  |  |
+| ALS + map + text pop | tfidf | centered |  | 0.1016 ± 0.0352 | 0.0499 ± 0.0180 |  |  |
+| ALS + map | genre | uncentered (paper) | 2.2071 ± 0.0778 | 0.1036 ± 0.0326 | 0.0529 ± 0.0160 | 3.3304 ± 0.0547 | 0.3753 ± 0.0270 |
+| ALS + map | genre | centered | 1.0493 ± 0.0183 | 0.0517 ± 0.0158 | 0.0282 ± 0.0083 | 2.1387 ± 0.0301 | -0.1927 ± 0.0275 |
+| ALS + map | minilm | uncentered (paper) | 2.0279 ± 0.0754 | 0.1327 ± 0.0382 | 0.0699 ± 0.0190 | 3.3352 ± 0.0547 | 0.3720 ± 0.0345 |
+| ALS + map | minilm | centered | 1.0170 ± 0.0175 | 0.0424 ± 0.0139 | 0.0214 ± 0.0070 | 2.1434 ± 0.0302 | -0.1132 ± 0.0290 |
+| ALS + map | tfidf | uncentered (paper) | 2.1321 ± 0.0803 | 0.1053 ± 0.0280 | 0.0576 ± 0.0156 | 3.4608 ± 0.0550 | 0.3561 ± 0.0413 |
+| ALS + map | tfidf | centered | 1.0190 ± 0.0168 | 0.0635 ± 0.0202 | 0.0317 ± 0.0093 | 2.2694 ± 0.0304 | -0.1232 ± 0.0347 |
+| ALS | none (mean item) | uncentered (paper) | 2.5753 ± 0.0771 |  |  | 3.3301 ± 0.0547 |  |
+| ALS | none (mean item) | centered | 1.0874 ± 0.0197 |  |  | 2.1384 ± 0.0301 |  |
 
 ### Warm items
 
 | Method | Feature | Variant | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |
 |---|---|---|---|---|---|---|---|
-| RLS | - | uncentered (paper) | 0.9982 ± 0.0119 | 0.0367 ± 0.0057 | 0.0364 ± 0.0039 | 0.3192 ± 0.0157 |  |
-| RLS | - | centered | 1.0597 ± 0.0061 | 0.0255 ± 0.0034 | 0.0207 ± 0.0029 | 0.3892 ± 0.0230 |  |
-| ALS | - | uncentered (paper) | 0.8046 ± 0.0048 | 0.1314 ± 0.0036 | 0.1229 ± 0.0039 | 3.2947 ± 0.0378 |  |
-| ALS | - | centered | 0.7742 ± 0.0035 | 0.1161 ± 0.0020 | 0.1024 ± 0.0025 | 2.1355 ± 0.0398 |  |
+| RLS | - | uncentered (paper) | 0.9977 ± 0.0136 | 0.0358 ± 0.0047 | 0.0356 ± 0.0038 | 0.3077 ± 0.0158 |  |
+| RLS | - | centered | 1.0593 ± 0.0098 | 0.0257 ± 0.0026 | 0.0213 ± 0.0022 | 0.3672 ± 0.0121 |  |
+| ALS | - | uncentered (paper) | 0.8048 ± 0.0064 | 0.1291 ± 0.0036 | 0.1217 ± 0.0037 | 3.3301 ± 0.0547 |  |
+| ALS | - | centered | 0.7753 ± 0.0055 | 0.1143 ± 0.0031 | 0.1015 ± 0.0031 | 2.1384 ± 0.0301 |  |

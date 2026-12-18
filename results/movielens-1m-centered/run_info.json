@@ -5,7 +5,22 @@
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
   ],
   "config": {
     "cold_frac": 0.2,
@@ -50,6 +65,7 @@
       "RLS",
       "ALS"
     ],
+    "n_seeds": 20,
     "k": 25,
     "rls_lambda": 45000,
     "als_lambda": 23,
@@ -63,8 +79,8 @@
     ],
     "center": true
   },
-  "started": "2026-12-18T00:59:59.137184+00:00",
-  "finished": "2026-12-18T01:01:52.103241+00:00",
+  "started": "2026-12-18T20:23:23.874955+00:00",
+  "finished": "2026-12-18T20:33:03.595493+00:00",
   "environment": {
     "python": "3.12.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
@@ -80,7 +96,7 @@
     },
     "cpu": "Apple M3 Pro",
     "memory_gb": 18.0,
-    "git_commit": "c684dea96002c73fea0cc76d5a88a657aa101f80",
+    "git_commit": "05c50940c4b872e4b0645c9536d85333777d2916",
     "git_dirty": false
   }
 }

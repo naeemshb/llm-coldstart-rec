@@ -31,7 +31,8 @@ efficiency of randomized matrix recovery?
    ranking all cold items for every user (no sampled negatives). Items with equal scores share
    their rank positions (the expected value under random tie-breaking), so results do not depend on
    column order. 95% bootstrap CIs over users per seed
-   (in `results_raw.csv`), mean and std over 5 split seeds, and fit time for every method.
+   (in `results_raw.csv`), mean and std over 20 split seeds, paired per-seed differences between
+   methods (`paired.md`), and fit time for every method.
 
 ## Reproduce
 
@@ -74,6 +75,40 @@ correlation between a cold item's average predicted score and its true popularit
 Why two variants: without bias terms, ridge shrinks a rarely rated item toward a predicted rating of
 0, and the text map learns from those shrunk factors, so uncentered cold-item rating error is worse
 than predicting each user's mean. Centering makes shrinkage go toward the user's own mean.
+
+### Phase 1 conclusions (MovieLens-1M, 20 split seeds)
+
+NDCG@10 on cold items varies by about 0.03 to 0.04 from one split to the next, which is more than
+most gaps between methods. So the conclusions rest on per-seed paired differences (`paired.md` in
+each results folder, written by the run; `python -m coldrec.paired --run <folder>`), not on the
+mean ± std columns.
+
+1. **Ranking cold items is mostly popularity prediction.** Text-predicted popularity, the same list
+   for every user, reaches NDCG@10 0.119 with MiniLM (random: 0.027; popularity with the true test
+   counts: 0.343). The best personalised method, ALS + MiniLM map + text popularity, reaches 0.134.
+   About nine tenths of what the best method achieves is available with no personalisation.
+2. **Personal taste adds a small, reliable gain with ALS, and none with RLS.** Adding the ALS
+   text-to-factor score to text popularity gives +0.015 with MiniLM (95% interval [+0.006, +0.025],
+   p = 0.004 uncentered; +0.015, p = 0.009 centered; better in 13 and 16 of 20 seeds) and a similar
+   gain with TF-IDF, but nothing with genre features. For RLS the same addition is within noise for
+   every feature (MiniLM: +0.007, p = 0.23 uncentered; +0.002, p = 0.36 centered).
+3. **Rating error is where the map clearly helps, and only when centered.** Centered ALS with the
+   MiniLM map reaches cold MSE 1.017 against 1.079 for the user mean, better in all 20 seeds.
+   Centered RLS with the map reaches 1.074: better in all 20 seeds, but by 0.005, which has no
+   practical value. Uncentered, both are far worse than the user mean (RLS 1.39, ALS 2.03).
+4. **MiniLM against simpler features is mixed.** For predicting popularity from text, MiniLM beats
+   genre features by +0.019 (p = 0.013, but only 12 of 20 seeds). For the uncentered ALS map it
+   beats genre by +0.029 and TF-IDF by +0.027 (17 of 20 seeds each). For the centered maps alone,
+   genre and TF-IDF are slightly better than MiniLM. A pretrained encoder is not a uniform win here.
+5. **RLS against ALS on warm items, under this protocol.** RLS fits in 0.31 s against 3.3 s for ALS,
+   in one pass. Its warm rating error is 0.998 against 0.805 for ALS (user mean: 1.073), and its warm
+   NDCG@10 is 0.036 against 0.129 for ALS and 0.123 for plain popularity. RLS ranks by a predicted
+   rating that is shrunk for rarely rated items, not by popularity, and full-ranking NDCG rewards
+   popularity.
+
+Caveat: the ridge-map lambda for genre features sits on the lower edge of the grid in almost every
+seed (the map wants essentially no regularisation with 18 genre columns), and the MiniLM lambda
+touches a grid edge in a few seeds; the run log prints a warning each time.
 
 ### Phase 2: LLM reranker (Qwen3-0.6B, seed 0, 1,000 evaluation users)
 
