@@ -52,3 +52,27 @@ def content_knn_scores(E_cand: np.ndarray, E_hist: np.ndarray, R_hist: np.ndarra
     num = centred @ sim.T                                       # (users, candidates)
     den = obs @ np.abs(sim).T
     return np.divide(num, den, out=np.zeros_like(num), where=den > 0)
+
+
+# ---- validation-tuned pieces shared by phase 1 (run.py) and phase 2 (candidates.py) -----------
+
+def fit_text_popularity(E, logpop, fit_items, val_items, lambdas):
+    """Ridge from text to log(1 + rating count). Lambda chosen by MSE on the pseudo-cold val items.
+    Returns (lambda, predicted log-popularity of the val items from a fit on fit_items)."""
+    preds = [RidgeMap(lam).fit(E[fit_items], logpop[fit_items, None]).predict(E[val_items])[:, 0]
+             for lam in lambdas]
+    i = int(np.argmin([np.mean((p - logpop[val_items]) ** 2) for p in preds]))
+    return lambdas[i], preds[i]
+
+
+def tune_map_and_alpha(Fv, E, fit_items, val_items, val_truth, pop_val, lambdas, alphas):
+    """On pseudo-cold items (Fv was fit without their columns):
+      * map lambda: lowest rating MSE of Fv.predict(E_val B);
+      * alpha: highest NDCG@10 of  predicted rating + alpha * predicted log-popularity.
+    Returns (lambda, alpha, val_mse)."""
+    from .metrics import mse, per_user_ranking
+    preds = [Fv.predict(RidgeMap(lam).fit(E[fit_items], Fv.item).predict(E[val_items])) for lam in lambdas]
+    errs = [mse(P, val_truth) for P in preds]
+    i = int(np.argmin(errs))
+    ndcgs = [per_user_ranking(preds[i] + a * pop_val[None, :], val_truth)[0].mean() for a in alphas]
+    return lambdas[i], alphas[int(np.argmax(ndcgs))], errs[i]

@@ -30,11 +30,11 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from .coldstart import RidgeMap, content_knn_scores
+from .coldstart import RidgeMap, content_knn_scores, fit_text_popularity, tune_map_and_alpha
 from .data import load_movielens_1m, make_synthetic
 from .embed import compute_features
 from .factor_models import fit_factor_model
-from .metrics import bootstrap_ci, mse, per_user_ranking, per_user_squared_error
+from .metrics import bootstrap_ci, per_user_ranking, per_user_squared_error
 from .split import make_cold_split, pseudo_cold_split
 
 CONFIGS = {
@@ -120,11 +120,8 @@ def run_seed(ds, feats, cfg, seed, log):
     logpop = np.log1p((sp.train != 0).sum(0).astype(float))      # zero for cold items
     pop_val, pop_cold = {}, {}       # text-predicted popularity, reused by the combined score below
     for f, (E, _) in feats.items():
-        errs = [np.mean((RidgeMap(lam).fit(E[fit_items], logpop[fit_items, None]).predict(E[val_items])[:, 0]
-                         - logpop[val_items]) ** 2) for lam in cfg["map_lambdas"]]
-        lam = cfg["map_lambdas"][int(np.argmin(errs))]
+        lam, pop_val[f] = fit_text_popularity(E, logpop, fit_items, val_items, cfg["map_lambdas"])
         t0 = time.perf_counter()
-        pop_val[f] = RidgeMap(lam).fit(E[fit_items], logpop[fit_items, None]).predict(E[val_items])[:, 0]
         p = pop_cold[f] = RidgeMap(lam).fit(E[W], logpop[W, None]).predict(E[C])[:, 0]
         add("cold", "text popularity", f,
             ranking_only(np.repeat(p[None, :], m, 0), cold_truth, None, seed, nb),
@@ -140,18 +137,14 @@ def run_seed(ds, feats, cfg, seed, log):
         val_truth = sp.train[:, val_items]
         best, alpha = {}, {}
         for f, (E, _) in feats.items():
-            errs = [mse(Fv.predict(RidgeMap(lam).fit(E[fit_items], Fv.item).predict(E[val_items])), val_truth)
-                    for lam in cfg["map_lambdas"]]
-            best[f] = cfg["map_lambdas"][int(np.argmin(errs))]
-            # Weight of text popularity in the combined ranking score, chosen by NDCG@10 on the
-            # pseudo-cold items: score = predicted rating + alpha * predicted log-popularity.
-            P_val = Fv.predict(RidgeMap(best[f]).fit(E[fit_items], Fv.item).predict(E[val_items]))
-            ndcgs = [per_user_ranking(P_val + a * pop_val[f][None, :], val_truth)[0].mean()
-                     for a in cfg["pop_alphas"]]
-            alpha[f] = cfg["pop_alphas"][int(np.argmax(ndcgs))]
+            # map lambda by rating MSE, and the weight alpha of text popularity in the combined
+            # ranking score (predicted rating + alpha * predicted log-popularity) by NDCG@10,
+            # both on the pseudo-cold items
+            best[f], alpha[f], val_mse = tune_map_and_alpha(Fv, E, fit_items, val_items, val_truth, pop_val[f],
+                                                            cfg["map_lambdas"], cfg["pop_alphas"])
             if best[f] in (cfg["map_lambdas"][0], cfg["map_lambdas"][-1]):
                 log(f"    WARNING: {fm}/{f} picked the edge of the lambda grid")
-            log(f"    seed {seed} {fm}/{f}: lambda={best[f]:g} (val MSE {min(errs):.4f})")
+            log(f"    seed {seed} {fm}/{f}: lambda={best[f]:g} (val MSE {val_mse:.4f})")
 
         # (b) fit on all warm items; sanity check on held-out warm ratings
         F = fit_factor_model(fm, train_w, cfg, seed, cfg["center"])
