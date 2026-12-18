@@ -32,7 +32,7 @@ import pandas as pd
 
 PAIRS = [("llm-lora", "hybrid"), ("llm-lora", "popularity"), ("llm-lora", "llm-base"), ("hybrid", "popularity"),
          ("blend-llm-lora", "hybrid"), ("blend-llm-lora", "llm-lora"), ("blend-llm-base", "hybrid"),
-         ("blend-llm-lora", "blend-llm-base")]
+         ("blend-llm-lora", "blend-llm-base"), ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "llm-lora")]
 METRICS = ["ndcg10_all", "recall10_all", "ndcg10_warm", "ndcg10_cold"]
 
 

@@ -1,0 +1,54 @@
+{
+  "picks": {
+    "llm-lora": {
+      "w": 1.0,
+      "val_ndcg": 0.23035411692609478,
+      "w_lo": 0.4,
+      "w_hi": 1.0,
+      "share_strictly_between": 0.567
+    },
+    "llm-base": {
+      "w": 0.15,
+      "val_ndcg": 0.20902400142040883,
+      "w_lo": 0.05,
+      "w_hi": 0.3,
+      "share_strictly_between": 0.976
+    }
+  },
+  "validation_users": 216,
+  "users_held_out_of_lora": 278,
+  "pseudo_cold_titles": 296,
+  "validation_candidates": {
+    "seed": 0,
+    "n": 50,
+    "cold_slots": 10,
+    "factor_model": "ALS",
+    "map_lambda": 3.1622776601683795,
+    "pop_lambda": 3.1622776601683795,
+    "alpha": 0.3,
+    "factor_fit_s": 1.9275425829999904
+  },
+  "grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ]
+}

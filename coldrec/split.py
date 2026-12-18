@@ -76,3 +76,29 @@ def pseudo_cold_split(warm_items: np.ndarray, frac=0.1, seed=0):
     perm = rng.permutation(warm_items)
     n_val = max(1, int(round(frac * len(warm_items))))
     return np.sort(perm[n_val:]), np.sort(perm[:n_val])
+
+
+def validation_split(sp: ColdSplit, val_users, warm_test_frac=0.1, pseudo_cold_frac=0.1, seed=0) -> ColdSplit:
+    """A copy of the test protocol built from TRAINING ratings only, for tuning without test labels.
+
+    * pseudo-cold items: the `pseudo_cold_split` titles; all their columns are removed from `train`
+      and become `cold_test`, exactly as real cold items are treated.
+    * pseudo-warm test: `warm_test_frac` of the remaining training ratings of `val_users` only.
+    Items that are cold in `sp` stay all-zero and belong to neither group. The three parts add up to
+    `sp.train`, so no rating of the real warm test or cold test can enter.
+    """
+    fit_items, held = pseudo_cold_split(sp.warm_items, pseudo_cold_frac, seed)
+    rng = np.random.default_rng(seed + 20_000)
+    cold_test = np.zeros_like(sp.train)
+    cold_test[:, held] = sp.train[:, held]
+    train = sp.train.copy()
+    train[:, held] = 0
+    warm_test = np.zeros_like(sp.train)
+    for u in np.sort(np.asarray(list(val_users), int)):
+        cols = np.flatnonzero(train[u])
+        out = cols[rng.random(len(cols)) < warm_test_frac]
+        warm_test[u, out], train[u, out] = train[u, out], 0
+    v = ColdSplit(train, warm_test, cold_test, fit_items, held, seed)
+    assert np.array_equal(v.train + v.warm_test + v.cold_test, sp.train), "validation parts must add up to train"
+    assert not (v.train[:, sp.cold_items] != 0).any() and not (v.train[:, held] != 0).any()
+    return v

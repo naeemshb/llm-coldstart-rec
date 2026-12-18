@@ -35,7 +35,7 @@ efficiency of randomized matrix recovery?
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest                                   # split, metrics, RLS, end-to-end tests
+.venv/bin/python -m pytest                                   # split, metrics, RLS, phase 2, significance, blending
 .venv/bin/python -m coldrec.run --dataset synthetic          # pipeline check on synthetic data
 .venv/bin/python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m
 .venv/bin/python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m --center
@@ -88,12 +88,52 @@ text-popularity hybrid, 40 warm and 10 cold. Ranked jointly, no cold item reache
   warm titles held out as unseen-title validation; `--objective implicit`):
   [`results/phase2/Qwen3-0.6B/seed0-implicit/summary.md`](results/phase2/Qwen3-0.6B/seed0-implicit/summary.md).
   Tuning now clearly beats the untuned model and comes close to the hybrid's own order, at a far
-  higher cost. Its confidence interval overlaps the hybrid's; no paired test has been run yet.
+  higher cost.
+
+**Paired significance tests** (`python -m coldrec.significance --run <run folder>`,
+[`significance.md`](results/phase2/Qwen3-0.6B/seed0-implicit/significance.md)). Both orders are scored
+on the same 1,000 users, so the test works on each user's difference (paired bootstrap interval,
+sign-flip permutation test, Wilcoxon signed-rank). On run 2:
+
+- LoRA vs hybrid, NDCG@10: -0.011, 95% interval [-0.027, +0.005], permutation p = 0.16. The mean
+  difference is **not significant**. Wilcoxon gives p = 0.014 because the hybrid wins for more users
+  (384 against 310), so the honest reading is "about equal on average, hybrid slightly more often
+  better", not "LoRA matches the hybrid".
+- The split by item type is significant in both directions: on warm items the hybrid is better
+  (-0.028, p = 0.005); on cold items LoRA is better (+0.025, p < 0.001), where the hybrid scores exactly
+  0 because it ranks every cold item below every warm one.
+- LoRA vs popularity, NDCG@10: +0.010, p = 0.27, not significant. LoRA vs the untuned model: +0.049,
+  p < 0.001.
+
+These tests cover user sampling only. They say nothing about a different data split or training seed.
+
+**Score blending** (`python -m coldrec.blend --run <run folder>`,
+[`blend.md`](results/phase2/Qwen3-0.6B/seed0-implicit/blend.md)): `(1 - w) * z(hybrid) + w * z(LLM)`,
+scores standardised inside each user's list, no new training. The weight is chosen on a validation
+copy of the task built from training ratings only: the 278 users held out of LoRA training, the 296
+warm titles the LoRA never saw as pseudo-cold items, and 10% of those users' training ratings as
+pseudo-warm test (216 users have a relevant item in their list).
+
+- **Result of the planned procedure: no gain.** Validation chose w = 1.0, the LoRA order alone, so the
+  tuned blend equals LoRA (NDCG@10 0.214). With 216 validation users the choice is not reliable: every
+  w from 0.4 to 1.0 is within noise on validation, and resampling the validation users moves the chosen
+  w anywhere in that range.
+- Validation and test disagree on which model is better alone (validation: LoRA 0.230, hybrid 0.200;
+  test: LoRA 0.214, hybrid 0.226). The validation hybrid is fit on less data and is weaker, which
+  tilts the choice toward the LLM.
+- Post hoc reference, **not a tuned result**: the plain equal mix (w = 0.5) reaches NDCG@10 0.243
+  against the hybrid's 0.226 on the test users (+0.017 [+0.006, +0.027], permutation p = 0.002), and
+  beats LoRA alone by +0.028. It was added after the first blend result had been seen, and it puts
+  cold items back at the bottom (cold NDCG 0). It suggests the two scores carry complementary
+  information, which needs confirming on new seeds with the rule fixed in advance.
+- Blending the hybrid with the *untuned* model (validation w = 0.15) gives +0.003, not significant.
 
 Each folder also holds `rerank_metrics.csv`, `train_log.csv`, the cost files (training time,
 trainable parameters, peak memory, seconds per user) and `run_info.json`. Reproduce with
 `python -m coldrec.phase2 --seed 0` and `python -m coldrec.phase2 --seed 0 --objective implicit
 --base-from results/phase2/Qwen3-0.6B/seed0`. The model must already be in the local Hugging Face cache.
+The two analysis commands above then run from the saved scores (blending needs the trained adapter in
+the run folder to score the validation lists, about 7 minutes; later runs reuse the cached scores).
 
 Limitations so far: one seed, one model size, one epoch on about 28.5k examples (validation loss was
 still falling), and the base model has seen famous film titles in pretraining, so MovieLens may
