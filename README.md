@@ -63,6 +63,12 @@ this repository comes from those files; none are typed by hand.
 - Both side by side: [`results/movielens-1m-comparison.md`](results/movielens-1m-comparison.md)
   (`python -m coldrec.compare`).
 
+Popularity check: `text popularity` ranks cold items by their popularity as predicted from text alone
+(ridge to log rating count, identical for every user); `oracle popularity` uses the cold items' true
+test counts and is only a reference, never a method. `+ text pop` rows add predicted popularity to the
+predicted rating with a weight chosen on pseudo-cold items. `Popularity corr.` is the Spearman
+correlation between a cold item's average predicted score and its true popularity (a diagnostic).
+
 Why two variants: without bias terms, ridge shrinks a rarely rated item toward a predicted rating of
 0, and the text map learns from those shrunk factors, so uncentered cold-item rating error is worse
 than predicting each user's mean. Centering makes shrinkage go toward the user's own mean.
