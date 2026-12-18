@@ -1,0 +1,66 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 13922.44it/s]
+candidates built in 5.0s: cold share 0.20, list recall 0.117
+LoRA training: 28523 examples (0.63 positive), 1000 validation
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 7307.31it/s]
+    step 0/1783: {'step': 0, 'val_loss': 3.0766758918762207, 'val_auc': 0.5004110868620083, 'val_acc': 0.367}
+    step 500/1783: {'step': 500, 'train_loss': 0.7140555481086485, 'elapsed_s': 1396.499551166, 'val_loss': 0.6507393717765808, 'val_auc': 0.6420445006908843, 'val_acc': 0.633}
+    step 1000/1783: {'step': 1000, 'train_loss': 0.6399168058931828, 'elapsed_s': 2796.7558364570014, 'val_loss': 0.6196005940437317, 'val_auc': 0.6634296266642561, 'val_acc': 0.64}
+    step 1500/1783: {'step': 1500, 'train_loss': 0.6255376737415791, 'elapsed_s': 4197.066757999002, 'val_loss': 0.6158187389373779, 'val_auc': 0.6685908114553334, 'val_acc': 0.657}
+    step 1783/1783: {'step': 1783, 'train_loss': 0.6176959196164835, 'elapsed_s': 4986.610593624004, 'val_loss': 0.6116236448287964, 'val_auc': 0.6773247930575823, 'val_acc': 0.666}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+scoring 1000 users with the LoRA model
+/Users/naeemshahabisani/PycharmProjects/pythonProject/LLM_ColdStart/llm-coldstart-rec/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+    scored 100/1000 users (1.05s/user)
+    scored 200/1000 users (1.06s/user)
+    scored 300/1000 users (1.06s/user)
+    scored 400/1000 users (1.07s/user)
+    scored 500/1000 users (1.09s/user)
+    scored 600/1000 users (1.09s/user)
+    scored 700/1000 users (1.09s/user)
+    scored 800/1000 users (1.09s/user)
+    scored 900/1000 users (1.09s/user)
+    scored 1000/1000 users (1.09s/user)
+## Phase 2 reranking: Qwen/Qwen3-0.6B, seed 0
+
+1000 evaluation users, 50 candidates each (10 cold). NDCG@10 with 95% bootstrap CI over users; relevance judged inside the list.
+
+| Order | NDCG@10 all | NDCG@10 warm | NDCG@10 cold | Recall@10 all |
+|---|---|---|---|---|
+| hybrid | 0.2258 [0.2107, 0.2417] | 0.2922 [0.2739, 0.3105] | 0.0000 [0.0000, 0.0000] | 0.2895 [0.2697, 0.3105] |
+| popularity | 0.2048 [0.1901, 0.2201] | 0.2676 [0.2498, 0.2854] | 0.0000 [0.0000, 0.0000] | 0.2597 [0.2404, 0.2799] |
+| random | 0.1269 [0.1160, 0.1376] | 0.1212 [0.1101, 0.1327] | 0.0898 [0.0757, 0.1039] | 0.1927 [0.1764, 0.2090] |
+| llm-base | 0.1655 [0.1521, 0.1791] | 0.1804 [0.1654, 0.1966] | 0.0656 [0.0541, 0.0775] | 0.2427 [0.2240, 0.2622] |
+| llm-lora | 0.1489 [0.1366, 0.1619] | 0.1909 [0.1761, 0.2066] | 0.0041 [0.0021, 0.0063] | 0.2124 [0.1949, 0.2310] |
+
+Candidate lists (all users): {"users": 6018.0, "cold_share": 0.2, "users_with_any_cold": 1.0, "list_recall": 0.1172, "hybrid_ndcg10_all": 0.2327, "hybrid_recall10_all": 0.301, "hybrid_users_all": 4568.0, "hybrid_ndcg10_warm": 0.3037, "hybrid_recall10_warm": 0.429, "hybrid_users_warm": 4041.0, "hybrid_ndcg10_cold": 0.0, "hybrid_recall10_cold": 0.0, "hybrid_users_cold": 2776.0}
+
+Costs: {
+ "hybrid": {
+  "fit_seconds": 4.989296624999042
+ },
+ "llm-base": {
+  "seconds_per_user": 0.8374938092920001
+ },
+ "llm-lora": {
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "trainable_params": 10092544,
+  "total_params": 606142464,
+  "train_seconds": 4986.610593624004,
+  "train_examples": 28523,
+  "optimizer_steps": 1783,
+  "examples_per_second": 5.719917259324434,
+  "peak_memory_gb": 10.472865792,
+  "lr": 0.0002,
+  "batch_size": 16,
+  "seconds_per_user": 1.087450182708002,
+  "final_val": {
+   "val_loss": 0.6116236448287964,
+   "val_auc": 0.6773247930575823,
+   "val_acc": 0.666
+  }
+ }
+}
+
