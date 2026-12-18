@@ -1,0 +1,76 @@
+{
+  "dataset": "movielens-1m",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config": {
+    "cold_frac": 0.2,
+    "warm_test_frac": 0.1,
+    "pseudo_cold_frac": 0.1,
+    "map_lambdas": [
+      1e-05,
+      3.1622776601683795e-05,
+      0.0001,
+      0.00031622776601683794,
+      0.001,
+      0.0031622776601683794,
+      0.01,
+      0.03162277660168379,
+      0.1,
+      0.31622776601683794,
+      1.0,
+      3.1622776601683795,
+      10.0,
+      31.622776601683793,
+      100.0,
+      316.22776601683796,
+      1000.0,
+      3162.2776601683795,
+      10000.0,
+      31622.776601683792,
+      100000.0
+    ],
+    "knn_neighbors": 50,
+    "n_boot": 1000,
+    "factor_models": [
+      "RLS",
+      "ALS"
+    ],
+    "k": 25,
+    "rls_lambda": 45000,
+    "als_lambda": 23,
+    "als_iter": 30,
+    "rls_lambda_centered": 100000,
+    "als_lambda_centered": 23,
+    "features": [
+      "genre",
+      "tfidf",
+      "minilm"
+    ],
+    "center": true
+  },
+  "started": "2026-12-18T00:45:02.219955+00:00",
+  "finished": "2026-12-18T00:46:24.854374+00:00",
+  "environment": {
+    "python": "3.12.5",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "torch": "2.16.0",
+      "sentence-transformers": "6.3.0",
+      "transformers": "5.27.1"
+    },
+    "cpu": "Apple M3 Pro",
+    "memory_gb": 18.0,
+    "git_commit": "f498def062a0c76a40b62b1516dcf03c5984c5c9",
+    "git_dirty": false
+  }
+}

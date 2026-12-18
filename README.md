@@ -38,6 +38,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest                                   # split, metrics, RLS, end-to-end tests
 .venv/bin/python -m coldrec.run --dataset synthetic          # pipeline check on synthetic data
 .venv/bin/python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m
+.venv/bin/python -m coldrec.run --dataset movielens-1m --data-dir data/ml-1m --center
+.venv/bin/python -m coldrec.compare --dataset movielens-1m
 ```
 
 MovieLens-1M comes from <https://grouplens.org/datasets/movielens/1m/> (unzip to `data/ml-1m`). The
@@ -51,7 +53,19 @@ this repository comes from those files; none are typed by hand.
 
 - Synthetic pipeline check: [`results/synthetic/summary.md`](results/synthetic/summary.md). The
   synthetic data only tests that the pipeline runs; its numbers say nothing about real data.
-- MovieLens-1M: not run yet.
+- MovieLens-1M, RLS and ALS exactly as in the paper (uncentered):
+  [`results/movielens-1m/summary.md`](results/movielens-1m/summary.md)
+- MovieLens-1M, centered variant (`--center`: user means subtracted before fitting, added back at
+  prediction): [`results/movielens-1m-centered/summary.md`](results/movielens-1m-centered/summary.md).
+  **Centered RLS sketches the centered matrix, so it is not the RLS of the paper.** Its RLS/ALS lambdas
+  were re-chosen by `python -m coldrec.tune` on a validation fold of seed 0's training ratings
+  ([`results/movielens-1m-tuning/tuning.csv`](results/movielens-1m-tuning/tuning.csv)).
+- Both side by side: [`results/movielens-1m-comparison.md`](results/movielens-1m-comparison.md)
+  (`python -m coldrec.compare`).
+
+Why two variants: without bias terms, ridge shrinks a rarely rated item toward a predicted rating of
+0, and the text map learns from those shrunk factors, so uncentered cold-item rating error is worse
+than predicting each user's mean. Centering makes shrinkage go toward the user's own mean.
 
 ## Prior work
 
