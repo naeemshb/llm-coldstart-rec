@@ -28,6 +28,7 @@ from importlib import metadata
 
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 
 from .coldstart import RidgeMap, content_knn_scores
 from .data import load_movielens_1m, make_synthetic
@@ -108,8 +109,28 @@ def run_seed(ds, feats, cfg, seed, log):
         add("cold", "content kNN", f, ranking_only(sc, cold_truth, None, seed, nb),
             fit_s=time.perf_counter() - t0)
 
-    # ---- factor models + ridge map ---------------------------------------------------------
+    # ---- popularity references for cold ranking ---------------------------------------------
+    # Is the text map learning taste, or just which cold items will be popular? Two references:
+    #  * text popularity: ridge from item text to log(1 + training rating count) of warm items,
+    #    the same score for every user (non-personalised). Lambda chosen on pseudo-cold items.
+    #  * oracle popularity: the cold items' TRUE rating counts. It uses test data, so it is a
+    #    reference for how much popularity alone can score, never a method.
     fit_items, val_items = pseudo_cold_split(W, cfg["pseudo_cold_frac"], seed)
+    logpop = np.log1p((sp.train != 0).sum(0).astype(float))      # zero for cold items
+    for f, (E, _) in feats.items():
+        errs = [np.mean((RidgeMap(lam).fit(E[fit_items], logpop[fit_items, None]).predict(E[val_items])[:, 0]
+                         - logpop[val_items]) ** 2) for lam in cfg["map_lambdas"]]
+        lam = cfg["map_lambdas"][int(np.argmin(errs))]
+        t0 = time.perf_counter()
+        p = RidgeMap(lam).fit(E[W], logpop[W, None]).predict(E[C])[:, 0]
+        add("cold", "text popularity", f,
+            ranking_only(np.repeat(p[None, :], m, 0), cold_truth, None, seed, nb),
+            fit_s=time.perf_counter() - t0, map_lambda=lam)
+    true_pop = (cold_truth != 0).sum(0).astype(float)
+    add("cold", "oracle popularity (uses test)", "-",
+        ranking_only(np.repeat(true_pop[None, :], m, 0), cold_truth, None, seed, nb))
+
+    # ---- factor models + ridge map ---------------------------------------------------------
     for fm in cfg["factor_models"]:
         # (a) choose lambda per feature on pseudo-cold items, never on the test-cold items
         Fv = fit_factor_model(fm, sp.train[:, fit_items], cfg, seed, cfg["center"])
@@ -139,15 +160,19 @@ def run_seed(ds, feats, cfg, seed, log):
             t0 = time.perf_counter()
             V_cold = RidgeMap(best[f]).fit(E[W], F.item).predict(E[C])
             map_s = time.perf_counter() - t0
-            add("cold", f"{fm} + map", f, evaluate(F.predict(V_cold), cold_truth, boot_seed=seed, n_boot=nb),
+            P = F.predict(V_cold)
+            # Diagnostic only (uses test counts): how closely does the item's average predicted
+            # score follow its true popularity? Near 1 means the ranking is mostly popularity.
+            pop_corr = spearmanr(P.mean(0), true_pop).statistic
+            add("cold", f"{fm} + map", f, evaluate(P, cold_truth, boot_seed=seed, n_boot=nb),
                 fit_s=F.fit_seconds + map_s, factor_s=F.fit_seconds, map_s=map_s, feature_s=feat_s,
-                map_lambda=best[f])
+                map_lambda=best[f], pop_corr=pop_corr)
         log(f"  seed {seed} {fm} done (fit {F.fit_seconds:.1f}s)")
     return rows
 
 
 def summarise(raw: pd.DataFrame) -> pd.DataFrame:
-    metrics = [c for c in ["mse", "ndcg10", "recall10", "fit_s"] if c in raw]
+    metrics = [c for c in ["mse", "ndcg10", "recall10", "fit_s", "pop_corr"] if c in raw]
     g = raw.groupby(["section", "method", "feature"], sort=False)[metrics]
     out = g.mean().add_suffix("_mean").join(g.std(ddof=0).add_suffix("_std"))
     out["n_seeds"] = g.size()
@@ -162,11 +187,11 @@ def to_markdown(summary: pd.DataFrame) -> str:
     for section in ["cold", "warm"]:
         s = summary[summary.section == section]
         lines += [f"\n### {section.capitalize()} items\n",
-                  "| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) |",
-                  "|---|---|---|---|---|---|"]
+                  "| Method | Feature | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |",
+                  "|---|---|---|---|---|---|---|"]
         for _, r in s.iterrows():
             lines.append(f"| {r.method} | {r.feature} | {cell(r, 'mse', '.4f')} | {cell(r, 'ndcg10', '.4f')} "
-                         f"| {cell(r, 'recall10', '.4f')} | {cell(r, 'fit_s', '.2f')} |")
+                         f"| {cell(r, 'recall10', '.4f')} | {cell(r, 'fit_s', '.2f')} | {cell(r, 'pop_corr', '.2f')} |")
     return "\n".join(lines) + "\n"
 
 

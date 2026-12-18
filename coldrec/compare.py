@@ -24,7 +24,9 @@ def main(argv=None):
     df = pd.concat(parts)
 
     def fmt(r, m):
-        return "" if pd.isna(r[f"{m}_mean"]) else f"{r[f'{m}_mean']:.4f} ± {r[f'{m}_std']:.4f}"
+        if f"{m}_mean" not in r or pd.isna(r[f"{m}_mean"]):
+            return ""
+        return f"{r[f'{m}_mean']:.4f} ± {r[f'{m}_std']:.4f}"
 
     lines = [f"## Uncentered vs centered factor models: {args.dataset}\n",
              "Centered = user means subtracted before fitting and added back at prediction. Centered RLS "
@@ -33,12 +35,12 @@ def main(argv=None):
              "each run's summary.md.\n"]
     for section in ["cold", "warm"]:
         lines += [f"\n### {section.capitalize()} items\n",
-                  "| Method | Feature | Variant | MSE | NDCG@10 | Recall@10 | Fit time (s) |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| Method | Feature | Variant | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |",
+                  "|---|---|---|---|---|---|---|---|"]
         d = df[df.section == section].sort_values(["method", "feature", "variant"], ascending=[False, True, False])
         for _, r in d.iterrows():
             lines.append(f"| {r.method} | {r.feature} | {r.variant} | {fmt(r, 'mse')} | {fmt(r, 'ndcg10')} "
-                         f"| {fmt(r, 'recall10')} | {fmt(r, 'fit_s')} |")
+                         f"| {fmt(r, 'recall10')} | {fmt(r, 'fit_s')} | {fmt(r, 'pop_corr')} |")
     path = f"results/{args.dataset}-comparison.md"
     with open(path, "w") as fh:
         fh.write("\n".join(lines) + "\n")
