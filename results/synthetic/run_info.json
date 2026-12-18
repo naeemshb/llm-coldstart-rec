@@ -34,6 +34,16 @@
       31622.776601683792,
       100000.0
     ],
+    "pop_alphas": [
+      0.0,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      100.0
+    ],
     "knn_neighbors": 50,
     "n_boot": 1000,
     "factor_models": [
@@ -58,8 +68,8 @@
     },
     "center": false
   },
-  "started": "2026-12-18T00:53:53.586072+00:00",
-  "finished": "2026-12-18T00:53:55.291022+00:00",
+  "started": "2026-12-18T00:57:52.394094+00:00",
+  "finished": "2026-12-18T00:57:54.235873+00:00",
   "environment": {
     "python": "3.12.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
@@ -75,7 +85,7 @@
     },
     "cpu": "Apple M3 Pro",
     "memory_gb": 18.0,
-    "git_commit": "dc8d409c5c4588cbc3263cfb052cb5581c2ad2fb",
+    "git_commit": "2b58594904047a6ac1bc4f3cdbdd76e2afc898f4",
     "git_dirty": true
   }
 }
