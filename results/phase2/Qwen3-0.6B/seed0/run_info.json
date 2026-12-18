@@ -143,5 +143,10 @@
     "memory_gb": 18.0,
     "git_commit": "31092a933976c3c841b605632e6277263482e056",
     "git_dirty": false
+  },
+  "metrics_recomputed": {
+    "at": "2026-12-18T20:09:43.501612+00:00",
+    "git_commit": "1b3c1b5f663d101ac11c12da157b2a3623a25515",
+    "git_dirty": false
   }
 }

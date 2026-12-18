@@ -1,15 +1,15 @@
 {
   "picks": {
     "llm-lora": {
-      "w": 1.0,
-      "val_ndcg": 0.23035411692609478,
+      "w": 0.6,
+      "val_ndcg": 0.2274358079572343,
       "w_lo": 0.4,
       "w_hi": 1.0,
-      "share_strictly_between": 0.567
+      "share_strictly_between": 0.747
     },
     "llm-base": {
       "w": 0.15,
-      "val_ndcg": 0.20902400142040883,
+      "val_ndcg": 0.20902400142040886,
       "w_lo": 0.05,
       "w_hi": 0.3,
       "share_strictly_between": 0.976
@@ -26,7 +26,7 @@
     "map_lambda": 3.1622776601683795,
     "pop_lambda": 3.1622776601683795,
     "alpha": 0.3,
-    "factor_fit_s": 1.9275425829999904
+    "factor_fit_s": 1.911484707999989
   },
   "grid": [
     0.0,
