@@ -25,6 +25,17 @@ def per_user_squared_error(pred: np.ndarray, truth: np.ndarray, lo=1.0, hi=5.0):
     return err.sum(1), mask.sum(1)
 
 
+def per_user_error_rate(pred: np.ndarray, truth: np.ndarray, lo=1.0, hi=5.0, step=0.5):
+    """Per-user (number of wrong ratings, count) under the error rate of the RLS paper
+    (`er_recover` and the end of `RLS` in Utilities.py of Randomized-matrix-recovery): clip the
+    prediction to the rating range, round it to the nearest multiple of `step` (0.5), and count a
+    held-out rating as wrong when the rounded prediction differs from it. MovieLens ratings are whole
+    stars, so a prediction that rounds to x.5 is always wrong. Error rate = sum / count."""
+    mask = truth != 0
+    rounded = np.round(np.clip(pred, lo, hi) / step) * step
+    return (mask & (rounded != np.round(truth / step) * step)).sum(1), mask.sum(1)
+
+
 def mse(pred: np.ndarray, truth: np.ndarray) -> float:
     s, c = per_user_squared_error(pred, truth)
     return float(s.sum() / c.sum())

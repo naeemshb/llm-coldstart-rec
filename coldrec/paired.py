@@ -33,6 +33,10 @@ CONTRASTS = [
      ("{fm} + map", "{f}"), ("{fm}", "none (mean item)")),
     ("RLS vs ALS on warm items", "warm", "mse", ("RLS", "-"), ("ALS", "-")),
     ("RLS vs ALS on warm items", "warm", "ndcg10", ("RLS", "-"), ("ALS", "-")),
+    ("RLS vs ALS on warm items", "warm", "er", ("RLS", "-"), ("ALS", "-")),
+    ("RLS vs ALS on warm items", "warm", "er", ("RLS (k=17)", "-"), ("ALS (k=17)", "-")),
+    ("RLS vs ALS on warm items", "warm", "mse", ("RLS (k=17)", "-"), ("ALS (k=17)", "-")),
+    ("Rank 17 (the paper's) vs rank 25 on warm items", "warm", "er", ("{fm} (k=17)", "-"), ("{fm}", "-")),
     ("Factor model vs user mean on warm items", "warm", "mse", ("{fm}", "-"), ("user mean", "-")),
     ("Factor model vs popularity on warm items", "warm", "ndcg10", ("{fm}", "-"), ("popularity", "-")),
 ]
@@ -41,8 +45,10 @@ CONTRASTS = [
 def paired_table(raw: pd.DataFrame, contrasts=CONTRASTS, n_resamples=10000) -> pd.DataFrame:
     """One row per contrast that exists in `raw` (a results_raw.csv: one row per seed and method)."""
     features = [f for f in raw.feature.unique() if f not in ("-", "none (mean item)")]
-    col = lambda sec, m, f, metric: raw[(raw.section == sec) & (raw.method == m) & (raw.feature == f)] \
-        .set_index("seed")[metric].dropna()
+    def col(sec, m, f, metric):
+        if metric not in raw:
+            return pd.Series(dtype=float)
+        return raw[(raw.section == sec) & (raw.method == m) & (raw.feature == f)].set_index("seed")[metric].dropna()
     rows, seen = [], set()
     for question, sec, metric, a, b in contrasts:
         for fm in ("RLS", "ALS"):
@@ -56,7 +62,7 @@ def paired_table(raw: pd.DataFrame, contrasts=CONTRASTS, n_resamples=10000) -> p
                 if len(seeds) < 2:
                     continue
                 r = paired_comparison(x[seeds].values, y[seeds].values, n_boot=n_resamples, n_perm=n_resamples)
-                lower_is_better = metric == "mse"
+                lower_is_better = metric in ("mse", "er")
                 rows.append(dict(question=question, section=sec, metric=metric, a=" / ".join(A).replace(" / -", ""),
                                  b=" / ".join(B).replace(" / -", ""), seeds=len(seeds), mean_a=r["mean_a"],
                                  mean_b=r["mean_b"], diff=r["diff"], diff_lo=r["diff_lo"], diff_hi=r["diff_hi"],
@@ -68,8 +74,8 @@ def paired_table(raw: pd.DataFrame, contrasts=CONTRASTS, n_resamples=10000) -> p
 def to_markdown(t: pd.DataFrame, title: str) -> str:
     lines = [f"## {title}\n",
              "Each row compares A with B on the same split seeds. `A - B` is the mean per-seed difference with a "
-             "95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE a "
-             "negative difference means A is better; `A wins` counts the seeds where A is the better one.\n"]
+             "95% paired-bootstrap interval over seeds; p is a two-sided sign-flip permutation test. For MSE and "
+             "error rate (er) a negative difference means A is better; `A wins` counts the seeds where A is the better one.\n"]
     for q, g in t.groupby("question", sort=False):
         lines += [f"\n**{q}**\n", "| A | B | Metric | A | B | A - B [95% CI] | p | A wins |", "|---|---|---|---|---|---|---|---|"]
         for _, r in g.iterrows():

@@ -35,11 +35,11 @@ def main(argv=None):
              "each run's summary.md.\n"]
     for section in ["cold", "warm"]:
         lines += [f"\n### {section.capitalize()} items\n",
-                  "| Method | Feature | Variant | MSE | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |",
-                  "|---|---|---|---|---|---|---|---|"]
+                  "| Method | Feature | Variant | MSE | Error rate (paper) | NDCG@10 | Recall@10 | Fit time (s) | Popularity corr. |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         d = df[df.section == section].sort_values(["method", "feature", "variant"], ascending=[False, True, False])
         for _, r in d.iterrows():
-            lines.append(f"| {r.method} | {r.feature} | {r.variant} | {fmt(r, 'mse')} | {fmt(r, 'ndcg10')} "
+            lines.append(f"| {r.method} | {r.feature} | {r.variant} | {fmt(r, 'mse')} | {fmt(r, 'er')} | {fmt(r, 'ndcg10')} "
                          f"| {fmt(r, 'recall10')} | {fmt(r, 'fit_s')} | {fmt(r, 'pop_corr')} |")
     path = f"results/{args.dataset}-comparison.md"
     with open(path, "w") as fh:

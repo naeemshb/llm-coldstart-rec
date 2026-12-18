@@ -92,3 +92,16 @@ def test_excluded_items_tie_at_the_bottom_and_never_count():
     truth = np.array([[5, 5, 0, 0]], float)
     ndcg, rec, _ = per_user_ranking(np.zeros((1, 4)), truth, np.array([[False, True, True, True]]), k=3)
     assert ndcg[0] == 1.0 and rec[0] == 1.0                     # one candidate, one relevant item
+
+
+def test_error_rate_follows_the_paper_definition():
+    from coldrec.metrics import per_user_error_rate
+    truth = np.array([[4.0, 0.0, 2.0, 5.0, 3.0, 1.0]])
+    #                 4.2->4 ok | missing | 2.3->2.5 wrong | 7->clip 5 ok | 3.76->4.0 wrong | 0.2->clip 1 ok
+    pred = np.array([[4.2, 9.0, 2.3, 7.0, 3.76, 0.2]])
+    wrong, count = per_user_error_rate(pred, truth)
+    assert (wrong[0], count[0]) == (2, 5)
+    # agrees with the paper's own two steps (clip + round in RLS, comparison in er_recover)
+    rec = np.round(np.clip(pred, 1, 5) / 0.5) * 0.5
+    mask = truth > 0
+    assert wrong[0] / count[0] == pytest.approx(((np.round(truth / 0.5) * 0.5 != rec)[mask]).sum() / mask.sum())
