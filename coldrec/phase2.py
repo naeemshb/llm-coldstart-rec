@@ -28,10 +28,11 @@ import pandas as pd
 from .candidates import build_candidates, describe, subset
 from .data import load_movielens_1m
 from .embed import compute_features
-from .examples import build_training_examples, check_examples, eval_histories, split_examples_by_user
+from .examples import (add_unrated_negatives, build_training_examples, check_examples, eval_histories,
+                       split_examples_by_user)
 from .metrics import bootstrap_ci, per_user_ranking
 from .run import COMMON, CONFIGS, environment_info
-from .split import make_cold_split
+from .split import make_cold_split, pseudo_cold_split
 
 
 def order_metrics(c, scores, seed, n_boot=1000) -> dict:
@@ -59,10 +60,20 @@ def main(argv=None):
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--stages", nargs="+", default=["base", "lora"], choices=["base", "lora"])
+    ap.add_argument("--objective", choices=["rated", "implicit"], default="rated",
+                    help="rated: liked vs disliked among rated movies (run 1). implicit: liked vs disliked "
+                         "OR never rated, with 10%% of warm titles held out as unseen-title validation")
+    ap.add_argument("--base-from", help="folder whose cached untuned-model scores to reuse (same seed)")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
-    out = args.out or os.path.join("results", "phase2", args.model.split("/")[-1], f"seed{args.seed}")
+    out = args.out or os.path.join("results", "phase2", args.model.split("/")[-1],
+                                   f"seed{args.seed}" + ("-implicit" if args.objective == "implicit" else ""))
     os.makedirs(out, exist_ok=True)
+    if args.base_from:
+        import shutil
+        for f in ("scores_llm_base.npy", "cost_llm_base.json"):
+            if not os.path.exists(os.path.join(out, f)):
+                shutil.copy(os.path.join(args.base_from, f), out)
     log = lambda s: print(s, flush=True)
     started = datetime.now(timezone.utc).isoformat()
     cfg = {**COMMON, **CONFIGS["movielens-1m"]}
@@ -91,7 +102,7 @@ def main(argv=None):
     costs = {"hybrid": dict(fit_seconds=cand_s)}
 
     # ---- untuned LLM -------------------------------------------------------------------------
-    from .llm import LLMReranker, add_lora, evaluate_examples, train_lora
+    from .llm import LLMReranker, evaluate_sets, add_lora, train_lora
     rr = None
     base_path = os.path.join(out, "scores_llm_base.npy")
     if "base" in args.stages:
@@ -114,11 +125,29 @@ def main(argv=None):
             orders["llm-lora"] = np.load(lora_path)
             costs["llm-lora"] = json.load(open(os.path.join(out, "cost_llm_lora.json")))
         else:
-            ex = build_training_examples(ds.ratings, sp, args.n_train, args.history_len, seed=args.seed)
-            check_examples(ex, sp, ds.ratings)
-            tr, va = split_examples_by_user(ex, 0.05, seed=args.seed)
-            va = va.sample(n=min(1000, len(va)), random_state=args.seed)
-            log(f"LoRA training: {len(tr)} examples ({tr.label.mean():.2f} positive), {len(va)} validation")
+            if args.objective == "rated":
+                ex = build_training_examples(ds.ratings, sp, args.n_train, args.history_len, seed=args.seed)
+                check_examples(ex, sp, ds.ratings)
+                tr, va = split_examples_by_user(ex, 0.05, seed=args.seed)
+                va = va.sample(n=min(1000, len(va)), random_state=args.seed)
+            else:
+                # Hold out 10% of warm titles entirely (never a target, never in a history) to measure
+                # how the tuned model treats titles it has not seen, the situation of a cold item.
+                fit_items, held = pseudo_cold_split(sp.warm_items, 0.1, args.seed)
+                ex = build_training_examples(ds.ratings, sp, int(args.n_train / 1.63), args.history_len,
+                                             seed=args.seed, exclude_items=held)
+                ex = add_unrated_negatives(ex, sp, fit_items, seed=args.seed)
+                check_examples(ex, sp, ds.ratings)
+                tr, seen = split_examples_by_user(ex, 0.05, seed=args.seed)
+                unseen = build_training_examples(ds.ratings, sp, 1300, args.history_len, seed=args.seed + 1,
+                                                 only_items=held)
+                unseen = add_unrated_negatives(unseen, sp, held, seed=args.seed)
+                check_examples(unseen, sp, ds.ratings)
+                va = {"seen": seen.sample(n=min(1000, len(seen)), random_state=args.seed),
+                      "unseen": unseen.sample(n=min(1000, len(unseen)), random_state=args.seed)}
+                log(f"example kinds: {tr.kind.value_counts().to_dict()}")
+            n_va = len(va) if isinstance(va, pd.DataFrame) else {k: len(v) for k, v in va.items()}
+            log(f"LoRA training: {len(tr)} examples ({tr.label.mean():.2f} positive), validation {n_va}")
             rr = rr or LLMReranker(args.model, ds.items)
             lora_info = add_lora(rr, r=args.lora_r, alpha=2 * args.lora_r)
             cost, train_log = train_lora(rr, tr, va, lr=args.lr, seed=args.seed, log=log)
@@ -128,7 +157,7 @@ def main(argv=None):
             s, per_user = rr.score_lists(hist, users, cand.items, log)
             np.save(lora_path, s)
             costs["llm-lora"] = dict(**lora_info, **cost, seconds_per_user=per_user,
-                                     final_val=evaluate_examples(rr, va))
+                                     final_val=evaluate_sets(rr, va), objective=args.objective)
             json.dump(costs["llm-lora"], open(os.path.join(out, "cost_llm_lora.json"), "w"), indent=2)
             orders["llm-lora"] = s
 

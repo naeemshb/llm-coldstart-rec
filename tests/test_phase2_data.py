@@ -65,3 +65,19 @@ def test_prompt_and_eval_history(setup):
     assert all(sp.train[u, j] >= 4 for j in h[u]) and len(h[u]) <= 10
     p = make_prompt(ds.items, h[u], int(sp.cold_items[0]))
     assert "Answer Yes or No" in p and "Genres:" in p
+
+
+def test_implicit_negatives_are_unrated_and_respect_held_items(setup):
+    from coldrec.examples import add_unrated_negatives
+    from coldrec.split import pseudo_cold_split
+    ds, sp = setup
+    fit_items, held = pseudo_cold_split(sp.warm_items, 0.1, seed=0)
+    ex = build_training_examples(ds.ratings, sp, 1500, seed=0, exclude_items=held)
+    ex = add_unrated_negatives(ex, sp, fit_items, seed=0)
+    check_examples(ex, sp, ds.ratings)
+    neg = ex[ex.kind == "unrated"]
+    assert len(neg) == (ex.kind == "liked").sum() and (neg.label == 0).all()
+    assert not ex.item_idx.isin(held).any()
+    assert not any(j in set(held) for h in ex.history for j in h)
+    only = build_training_examples(ds.ratings, sp, 500, seed=1, only_items=held)
+    assert only.item_idx.isin(held).all()

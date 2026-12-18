@@ -41,14 +41,19 @@ def train_ratings(ratings: pd.DataFrame, sp: ColdSplit) -> pd.DataFrame:
 
 
 def build_training_examples(ratings: pd.DataFrame, sp: ColdSplit, n_examples: int, history_len=10,
-                            min_history=3, per_user_cap=30, seed=0) -> pd.DataFrame:
+                            min_history=3, per_user_cap=30, seed=0, exclude_items=None,
+                            only_items=None) -> pd.DataFrame:
     """Sample up to `n_examples` (user, target, history, label) rows from training ratings.
 
     Targets are sampled uniformly within each user (at most `per_user_cap` per user, so heavy raters
     do not dominate), and need at least `min_history` liked items strictly earlier in time.
+    `exclude_items` never appear (as target or in a history); `only_items` restricts the targets.
     """
     rng = np.random.default_rng(seed)
     tr = train_ratings(ratings, sp)
+    if exclude_items is not None:
+        tr = tr[~tr.item_idx.isin(set(exclude_items))]
+    allowed = None if only_items is None else set(only_items)
     rows = []
     for u, g in tr.groupby("user_idx", sort=False):
         ts, items, r = g.timestamp.values, g.item_idx.values, g.rating.values
@@ -57,15 +62,43 @@ def build_training_examples(ratings: pd.DataFrame, sp: ColdSplit, n_examples: in
         liked_ts = ts[liked]
         n_before = np.searchsorted(liked_ts, ts, side="left")
         ok = np.flatnonzero(n_before >= min_history)
+        if allowed is not None:
+            ok = ok[np.isin(items[ok], list(allowed))]
         if len(ok) == 0:
             continue
         for t in rng.choice(ok, size=min(per_user_cap, len(ok)), replace=False):
             hist = items[liked][:n_before[t]][-history_len:]
-            rows.append((u, int(items[t]), [int(x) for x in hist], int(r[t] >= 4), int(r[t]), int(ts[t])))
-    ex = pd.DataFrame(rows, columns=["user_idx", "item_idx", "history", "label", "rating", "timestamp"])
+            rows.append((u, int(items[t]), [int(x) for x in hist], int(r[t] >= 4), int(r[t]), int(ts[t]),
+                         "liked" if r[t] >= 4 else "disliked"))
+    ex = pd.DataFrame(rows, columns=["user_idx", "item_idx", "history", "label", "rating", "timestamp", "kind"])
     if len(ex) > n_examples:
         ex = ex.sample(n=n_examples, random_state=seed).reset_index(drop=True)
     return ex
+
+
+def add_unrated_negatives(ex: pd.DataFrame, sp: ColdSplit, item_pool, per_positive=1, seed=0) -> pd.DataFrame:
+    """Implicit-feedback negatives: for each liked example, add `per_positive` examples with the same
+    user and history whose target is an item from `item_pool` the user has NOT rated in training,
+    drawn in proportion to its training popularity (so negatives look like the popular items the
+    candidate generator proposes). Label 0, kind "unrated".
+
+    Only the training matrix is consulted. A sampled item may happen to be one of the user's held-out
+    ratings; excluding those would use test labels, so that small amount of label noise is accepted.
+    """
+    rng = np.random.default_rng(seed + 1)
+    pool = np.asarray(item_pool)
+    w = (sp.train[:, pool] != 0).sum(0).astype(float)
+    w /= w.sum()
+    rows = []
+    for _, e in ex[ex.label == 1].iterrows():
+        for _ in range(per_positive):
+            while True:
+                j = int(rng.choice(pool, p=w))
+                if sp.train[e.user_idx, j] == 0:
+                    break
+            rows.append((e.user_idx, j, e.history, 0, 0, e.timestamp, "unrated"))
+    neg = pd.DataFrame(rows, columns=ex.columns)
+    return pd.concat([ex, neg], ignore_index=True).sample(frac=1, random_state=seed).reset_index(drop=True)
 
 
 def split_examples_by_user(ex: pd.DataFrame, val_frac=0.05, seed=0):
@@ -81,8 +114,12 @@ def check_examples(ex: pd.DataFrame, sp: ColdSplit, ratings: pd.DataFrame) -> No
     cold = set(sp.cold_items.tolist())
     assert not ex.item_idx.isin(cold).any(), "cold item as a training target"
     assert not any(j in cold for h in ex.history for j in h), "cold item in a training history"
-    assert (sp.train[ex.user_idx.values, ex.item_idx.values] != 0).all(), "target not a training rating"
-    assert (sp.warm_test[ex.user_idx.values, ex.item_idx.values] == 0).all(), "target is a held-out rating"
+    rated = (ex.kind != "unrated").values if "kind" in ex else np.ones(len(ex), bool)
+    u, j = ex.user_idx.values, ex.item_idx.values
+    assert (sp.train[u[rated], j[rated]] != 0).all(), "target not a training rating"
+    assert (sp.warm_test[u[rated], j[rated]] == 0).all(), "target is a held-out rating"
+    assert (sp.train[u[~rated], j[~rated]] == 0).all(), "unrated negative was rated in training"
+    assert (ex.label[~rated] == 0).all(), "unrated example labelled positive"
     ts = ratings.set_index(["user_idx", "item_idx"]).timestamp
     for u, h, t in zip(ex.user_idx, ex.history, ex.timestamp):
         assert all(sp.train[u, j] >= 4 for j in h), "history item not a liked training rating"

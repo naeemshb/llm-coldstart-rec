@@ -168,7 +168,14 @@ def evaluate_examples(rr: LLMReranker, ex: pd.DataFrame, batch_size=32) -> dict:
     return dict(val_loss=loss, val_auc=float(roc_auc_score(y, z)), val_acc=float(((z > 0) == y).mean()))
 
 
-def train_lora(rr: LLMReranker, train: pd.DataFrame, val: pd.DataFrame, lr=2e-4, batch_size=8, grad_accum=2,
+def evaluate_sets(rr, val) -> dict:
+    """`val` is one DataFrame or a dict {name: DataFrame}; metrics of named sets get the name as prefix."""
+    if isinstance(val, pd.DataFrame):
+        return evaluate_examples(rr, val)
+    return {f"{name}_{k}": v for name, df in val.items() for k, v in evaluate_examples(rr, df).items()}
+
+
+def train_lora(rr: LLMReranker, train: pd.DataFrame, val, lr=2e-4, batch_size=8, grad_accum=2,
                warmup_frac=0.03, eval_every=500, seed=0, log=print) -> tuple[dict, pd.DataFrame]:
     """One epoch of LoRA training. Returns (cost summary, training log)."""
     torch.manual_seed(seed)
@@ -180,7 +187,7 @@ def train_lora(rr: LLMReranker, train: pd.DataFrame, val: pd.DataFrame, lr=2e-4,
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min((s + 1) / warm, max(0.0, (n_steps - s) / max(1, n_steps - warm))))
     hist, peak, step, running, eval_s = [], 0.0, 0, [], 0.0   # eval_s: validation time, not training
-    hist.append(dict(step=0, **evaluate_examples(rr, val)))
+    hist.append(dict(step=0, **evaluate_sets(rr, val)))
     log(f"    step 0/{n_steps}: {hist[-1]}")
     sync(rr.device)
     t0 = time.perf_counter()
@@ -202,7 +209,7 @@ def train_lora(rr: LLMReranker, train: pd.DataFrame, val: pd.DataFrame, lr=2e-4,
                 e0 = time.perf_counter()
                 train_s = e0 - t0 - eval_s
                 hist.append(dict(step=step, train_loss=float(np.mean(running)), elapsed_s=train_s,
-                                 **evaluate_examples(rr, val)))
+                                 **evaluate_sets(rr, val)))
                 eval_s += time.perf_counter() - e0
                 running = []
                 log(f"    step {step}/{n_steps}: {hist[-1]}")
