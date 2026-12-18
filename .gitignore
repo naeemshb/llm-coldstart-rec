@@ -6,3 +6,8 @@ data/
 .DS_Store
 .idea/
 results/phase2/*/seed*/adapter/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+.cache/
