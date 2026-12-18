@@ -1,0 +1,159 @@
+"""Phase 2 experiment: rerank the same candidate lists several ways and measure quality and cost.
+
+    python -m coldrec.phase2 --seed 0 --n-train 30000 --n-eval-users 1000
+
+Orders compared on identical lists (40 warm + 10 cold candidates per user from the phase 1 hybrid):
+  hybrid      the generator's own order (centered ALS + MiniLM map + text popularity)
+  popularity  known log-popularity for warm items, text-predicted for cold items
+  random      a lower reference
+  llm-base    the untuned instruction model's Yes-minus-No logit
+  llm-lora    the same model after one epoch of LoRA on warm training ratings only
+Metrics: NDCG@10 / Recall@10 inside the list, counting all, warm-only and cold-only relevant items,
+with 95% bootstrap CIs over users. Costs: training time, trainable parameters, peak memory,
+seconds per user to rerank.
+
+Stages are cached in the output folder (candidates, scores, adapter), so an interrupted run resumes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+from .candidates import build_candidates, describe, subset
+from .data import load_movielens_1m
+from .embed import compute_features
+from .examples import build_training_examples, check_examples, eval_histories, split_examples_by_user
+from .metrics import bootstrap_ci, per_user_ranking
+from .run import COMMON, CONFIGS, environment_info
+from .split import make_cold_split
+
+
+def order_metrics(c, scores, seed, n_boot=1000) -> dict:
+    out = {}
+    for name, keep in [("all", None), ("warm", ~c.is_cold), ("cold", c.is_cold)]:
+        truth = c.truth if keep is None else np.where(keep, c.truth, 0)
+        ndcg, rec, users = per_user_ranking(scores, truth)
+        for metric, v in [("ndcg10", ndcg), ("recall10", rec)]:
+            p, lo, hi = bootstrap_ci(v, n_boot=n_boot, seed=seed) if len(v) else (np.nan,) * 3
+            out.update({f"{metric}_{name}": p, f"{metric}_{name}_lo": lo, f"{metric}_{name}_hi": hi})
+        out[f"users_{name}"] = len(users)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
+    ap.add_argument("--data-dir", default="data/ml-1m")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--n-candidates", type=int, default=50)
+    ap.add_argument("--cold-slots", type=int, default=10)
+    ap.add_argument("--history-len", type=int, default=10)
+    ap.add_argument("--n-train", type=int, default=30000)
+    ap.add_argument("--n-eval-users", type=int, default=1000)
+    ap.add_argument("--lora-r", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--stages", nargs="+", default=["base", "lora"], choices=["base", "lora"])
+    ap.add_argument("--out")
+    args = ap.parse_args(argv)
+    out = args.out or os.path.join("results", "phase2", args.model.split("/")[-1], f"seed{args.seed}")
+    os.makedirs(out, exist_ok=True)
+    log = lambda s: print(s, flush=True)
+    started = datetime.now(timezone.utc).isoformat()
+    cfg = {**COMMON, **CONFIGS["movielens-1m"]}
+
+    # ---- data, candidates, evaluation users ------------------------------------------------
+    ds = load_movielens_1m(args.data_dir)
+    sp = make_cold_split(ds.R, cfg["cold_frac"], cfg["warm_test_frac"], args.seed)
+    E, _ = compute_features("minilm", ds.items)
+    t0 = time.perf_counter()
+    cand = build_candidates(sp, E, cfg, args.seed, n=args.n_candidates, cold_slots=args.cold_slots)
+    cand_s = time.perf_counter() - t0
+    cand_stats = describe(cand)
+    log(f"candidates built in {cand_s:.1f}s: cold share {cand_stats['cold_share']:.2f}, "
+        f"list recall {cand_stats['list_recall']:.3f}")
+
+    # evaluation users: a random sample of users with >= 1 relevant item inside their list
+    has_rel = np.flatnonzero((cand.truth >= 4).any(1))
+    users = np.sort(np.random.default_rng(args.seed).choice(has_rel, min(args.n_eval_users, len(has_rel)),
+                                                             replace=False))
+    c = subset(cand, users)
+    hist = eval_histories(ds.ratings, sp, users, args.history_len)
+    assert all(len(hist.get(u, [])) > 0 for u in users), "an evaluation user has no liked training item"
+
+    orders = {"hybrid": c.scores, "popularity": c.popularity,
+              "random": np.random.default_rng(args.seed).random(c.scores.shape)}
+    costs = {"hybrid": dict(fit_seconds=cand_s)}
+
+    # ---- untuned LLM -------------------------------------------------------------------------
+    from .llm import LLMReranker, add_lora, evaluate_examples, train_lora
+    rr = None
+    base_path = os.path.join(out, "scores_llm_base.npy")
+    if "base" in args.stages:
+        if os.path.exists(base_path):
+            orders["llm-base"] = np.load(base_path)
+            costs["llm-base"] = json.load(open(os.path.join(out, "cost_llm_base.json")))
+        else:
+            rr = LLMReranker(args.model, ds.items)
+            log(f"scoring {len(users)} users x {args.n_candidates} candidates with the untuned model")
+            s, per_user = rr.score_lists(hist, users, cand.items, log)
+            np.save(base_path, s)
+            costs["llm-base"] = dict(seconds_per_user=per_user)
+            json.dump(costs["llm-base"], open(os.path.join(out, "cost_llm_base.json"), "w"))
+            orders["llm-base"] = s
+
+    # ---- LoRA --------------------------------------------------------------------------------
+    lora_path = os.path.join(out, "scores_llm_lora.npy")
+    if "lora" in args.stages:
+        if os.path.exists(lora_path):
+            orders["llm-lora"] = np.load(lora_path)
+            costs["llm-lora"] = json.load(open(os.path.join(out, "cost_llm_lora.json")))
+        else:
+            ex = build_training_examples(ds.ratings, sp, args.n_train, args.history_len, seed=args.seed)
+            check_examples(ex, sp, ds.ratings)
+            tr, va = split_examples_by_user(ex, 0.05, seed=args.seed)
+            va = va.sample(n=min(1000, len(va)), random_state=args.seed)
+            log(f"LoRA training: {len(tr)} examples ({tr.label.mean():.2f} positive), {len(va)} validation")
+            rr = rr or LLMReranker(args.model, ds.items)
+            lora_info = add_lora(rr, r=args.lora_r, alpha=2 * args.lora_r)
+            cost, train_log = train_lora(rr, tr, va, lr=args.lr, seed=args.seed, log=log)
+            train_log.to_csv(os.path.join(out, "train_log.csv"), index=False)
+            rr.model.save_pretrained(os.path.join(out, "adapter"))
+            log(f"scoring {len(users)} users with the LoRA model")
+            s, per_user = rr.score_lists(hist, users, cand.items, log)
+            np.save(lora_path, s)
+            costs["llm-lora"] = dict(**lora_info, **cost, seconds_per_user=per_user,
+                                     final_val=evaluate_examples(rr, va))
+            json.dump(costs["llm-lora"], open(os.path.join(out, "cost_llm_lora.json"), "w"), indent=2)
+            orders["llm-lora"] = s
+
+    # ---- metrics -------------------------------------------------------------------------------
+    rows = [dict(order=k, **order_metrics(c, v, args.seed)) for k, v in orders.items()]
+    res = pd.DataFrame(rows)
+    res.to_csv(os.path.join(out, "rerank_metrics.csv"), index=False)
+    lines = [f"## Phase 2 reranking: {args.model}, seed {args.seed}\n",
+             f"{len(users)} evaluation users, {args.n_candidates} candidates each ({args.cold_slots} cold). "
+             f"NDCG@10 with 95% bootstrap CI over users; relevance judged inside the list.\n",
+             "| Order | NDCG@10 all | NDCG@10 warm | NDCG@10 cold | Recall@10 all |", "|---|---|---|---|---|"]
+    ci = lambda r, m: f"{r[m]:.4f} [{r[m + '_lo']:.4f}, {r[m + '_hi']:.4f}]"
+    for _, r in res.iterrows():
+        lines.append(f"| {r.order} | {ci(r, 'ndcg10_all')} | {ci(r, 'ndcg10_warm')} | {ci(r, 'ndcg10_cold')} "
+                     f"| {ci(r, 'recall10_all')} |")
+    lines += ["", "Candidate lists (all users): " + json.dumps({k: round(float(v), 4) for k, v in cand_stats.items()}),
+              "", "Costs: " + json.dumps(costs, default=float, indent=1)]
+    md = "\n".join(lines) + "\n"
+    open(os.path.join(out, "summary.md"), "w").write(md)
+    json.dump(dict(args=vars(args), config=cfg, candidates=cand.meta, candidate_stats=cand_stats, costs=costs,
+                   started=started, finished=datetime.now(timezone.utc).isoformat(),
+                   environment=environment_info()), open(os.path.join(out, "run_info.json"), "w"),
+              indent=2, default=float)
+    log(md)
+
+
+if __name__ == "__main__":
+    main()
