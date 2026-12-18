@@ -180,7 +180,7 @@ def environment_info() -> dict:
             info["memory_gb"] = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True)) / 2**30
         info["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
                                                      stderr=subprocess.DEVNULL).strip()
-        info["git_dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
+        info["git_dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain", "--", ".", ":!results"], text=True).strip())
     except Exception:
         pass
     return info
