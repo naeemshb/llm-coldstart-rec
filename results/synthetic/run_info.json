@@ -12,6 +12,10 @@
     "warm_test_frac": 0.1,
     "pseudo_cold_frac": 0.1,
     "map_lambdas": [
+      1e-05,
+      3.1622776601683795e-05,
+      0.0001,
+      0.00031622776601683794,
       0.001,
       0.0031622776601683794,
       0.01,
@@ -26,7 +30,9 @@
       316.22776601683796,
       1000.0,
       3162.2776601683795,
-      10000.0
+      10000.0,
+      31622.776601683792,
+      100000.0
     ],
     "knn_neighbors": 50,
     "n_boot": 1000,
@@ -38,6 +44,8 @@
     "rls_lambda": 3000,
     "als_lambda": 5,
     "als_iter": 30,
+    "rls_lambda_centered": 300,
+    "als_lambda_centered": 5,
     "features": [
       "genre",
       "tfidf"
@@ -47,10 +55,11 @@
       "n_items": 400,
       "rank": 8,
       "density": 0.08
-    }
+    },
+    "center": false
   },
-  "started": "2026-12-18T00:30:51.857181+00:00",
-  "finished": "2026-12-18T00:30:53.379967+00:00",
+  "started": "2026-12-18T00:43:26.982004+00:00",
+  "finished": "2026-12-18T00:43:28.541847+00:00",
   "environment": {
     "python": "3.12.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
@@ -66,7 +75,7 @@
     },
     "cpu": "Apple M3 Pro",
     "memory_gb": 18.0,
-    "git_commit": "d81ba6ae840700a6cc546e56f18c30ad25e76ed6",
-    "git_dirty": false
+    "git_commit": "8dca62edc9c2ee905de25062dc3b43b0aaa036fe",
+    "git_dirty": true
   }
 }

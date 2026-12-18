@@ -38,15 +38,18 @@ from .split import make_cold_split, pseudo_cold_split
 
 CONFIGS = {
     # Settings tuned in the RLS paper for MovieLens-1M (k=25 is the middle of {17, 25, 35}).
+    # The *_centered lambdas come from `python -m coldrec.tune` (results/movielens-1m-tuning/tuning.csv):
+    # chosen on a validation fold of seed 0's training ratings, never on test ratings.
     "movielens-1m": dict(k=25, rls_lambda=45000, als_lambda=23, als_iter=30,
+                         rls_lambda_centered=100000, als_lambda_centered=23,
                          features=["genre", "tfidf", "minilm"]),
     # Synthetic data is smaller, so RLS's Gram matrices are smaller and lambda scales down with them.
-    "synthetic": dict(k=25, rls_lambda=3000, als_lambda=5, als_iter=30,
+    "synthetic": dict(k=25, rls_lambda=3000, als_lambda=5, als_iter=30, rls_lambda_centered=300, als_lambda_centered=5,
                       features=["genre", "tfidf"],
                       synthetic=dict(n_users=600, n_items=400, rank=8, density=0.08)),
 }
 COMMON = dict(cold_frac=0.2, warm_test_frac=0.1, pseudo_cold_frac=0.1,
-              map_lambdas=[float(x) for x in 10.0 ** np.arange(-3, 4.01, 0.5)],
+              map_lambdas=[float(x) for x in 10.0 ** np.arange(-5, 5.01, 0.5)],
               knn_neighbors=50, n_boot=1000, factor_models=["RLS", "ALS"])
 
 
@@ -109,23 +112,25 @@ def run_seed(ds, feats, cfg, seed, log):
     fit_items, val_items = pseudo_cold_split(W, cfg["pseudo_cold_frac"], seed)
     for fm in cfg["factor_models"]:
         # (a) choose lambda per feature on pseudo-cold items, never on the test-cold items
-        Fv = fit_factor_model(fm, sp.train[:, fit_items], cfg, seed)
+        Fv = fit_factor_model(fm, sp.train[:, fit_items], cfg, seed, cfg["center"])
         val_truth = sp.train[:, val_items]
         best = {}
         for f, (E, _) in feats.items():
-            errs = [mse(Fv.user @ RidgeMap(lam).fit(E[fit_items], Fv.item).predict(E[val_items]).T, val_truth)
+            errs = [mse(Fv.predict(RidgeMap(lam).fit(E[fit_items], Fv.item).predict(E[val_items])), val_truth)
                     for lam in cfg["map_lambdas"]]
             best[f] = cfg["map_lambdas"][int(np.argmin(errs))]
+            if best[f] in (cfg["map_lambdas"][0], cfg["map_lambdas"][-1]):
+                log(f"    WARNING: {fm}/{f} picked the edge of the lambda grid")
             log(f"    seed {seed} {fm}/{f}: lambda={best[f]:g} (val MSE {min(errs):.4f})")
 
         # (b) fit on all warm items; sanity check on held-out warm ratings
-        F = fit_factor_model(fm, train_w, cfg, seed)
+        F = fit_factor_model(fm, train_w, cfg, seed, cfg["center"])
         add("warm", fm, "-", evaluate(F.predict(), warm_truth, warm_seen, boot_seed=seed, n_boot=nb),
             fit_s=F.fit_seconds)
 
         # Cold fallback with no content: every cold item gets the mean warm-item factor
         # (the lambda -> infinity limit of the map). Its ranking is all ties, so only MSE is reported.
-        pred = np.repeat((F.user @ F.item.mean(0))[:, None], len(C), 1)
+        pred = np.repeat(F.predict(F.item.mean(0, keepdims=True)), len(C), 1)
         add("cold", fm, "none (mean item)", evaluate(pred, cold_truth, rank=False, boot_seed=seed, n_boot=nb),
             fit_s=F.fit_seconds)
 
@@ -134,7 +139,7 @@ def run_seed(ds, feats, cfg, seed, log):
             t0 = time.perf_counter()
             V_cold = RidgeMap(best[f]).fit(E[W], F.item).predict(E[C])
             map_s = time.perf_counter() - t0
-            add("cold", f"{fm} + map", f, evaluate(F.user @ V_cold.T, cold_truth, boot_seed=seed, n_boot=nb),
+            add("cold", f"{fm} + map", f, evaluate(F.predict(V_cold), cold_truth, boot_seed=seed, n_boot=nb),
                 fit_s=F.fit_seconds + map_s, factor_s=F.fit_seconds, map_s=map_s, feature_s=feat_s,
                 map_lambda=best[f])
         log(f"  seed {seed} {fm} done (fit {F.fit_seconds:.1f}s)")
@@ -193,7 +198,9 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--features", nargs="+", help="override the dataset's default feature list")
     ap.add_argument("--models", nargs="+", choices=["RLS", "ALS"], help="override the factor models")
-    ap.add_argument("--out", help="output folder (default results/<dataset>)")
+    ap.add_argument("--center", action="store_true",
+                    help="subtract user means before RLS/ALS (differs from the paper's RLS)")
+    ap.add_argument("--out", help="output folder (default results/<dataset>[-centered])")
     args = ap.parse_args(argv)
 
     cfg = {**COMMON, **CONFIGS[args.dataset]}
@@ -201,7 +208,8 @@ def main(argv=None):
         cfg["features"] = args.features
     if args.models:
         cfg["factor_models"] = args.models
-    out = args.out or os.path.join("results", args.dataset)
+    cfg["center"] = args.center
+    out = args.out or os.path.join("results", args.dataset + ("-centered" if args.center else ""))
     os.makedirs(out, exist_ok=True)
     log = lambda s: print(s, flush=True)
 
@@ -219,7 +227,9 @@ def main(argv=None):
     summary = summarise(raw)
     raw.to_csv(os.path.join(out, "results_raw.csv"), index=False)
     summary.to_csv(os.path.join(out, "summary.csv"), index=False)
-    md = (f"## Phase 1 results: {ds.name}\n\nMean ± std over {len(args.seeds)} split seeds "
+    variant = ("centered: user means subtracted before RLS/ALS, so this RLS differs from the paper's"
+               if args.center else "uncentered: RLS and ALS as in the paper")
+    md = (f"## Phase 1 results: {ds.name} ({variant})\n\nMean ± std over {len(args.seeds)} split seeds "
           f"({ds.R.shape[0]} users, {ds.R.shape[1]} items). Generated by `python -m coldrec.run "
           f"{' '.join(argv if argv is not None else sys.argv[1:])}`.\n" + to_markdown(summary))
     with open(os.path.join(out, "summary.md"), "w") as fh:
