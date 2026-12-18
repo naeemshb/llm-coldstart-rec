@@ -12,7 +12,8 @@ For every split seed:
   3. baselines: global / user mean (rating error), random and content kNN (cold ranking),
      popularity (warm ranking).
 Writes results_raw.csv (one row per seed and method, with bootstrap CIs over users), summary.csv
-(mean and std over seeds), summary.md, and run_info.json (config, versions, hardware).
+(mean and std over seeds), summary.md, paired.md / paired.csv (per-seed differences between methods,
+see paired.py) and run_info.json (config, versions, hardware).
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ CONFIGS = {
     # Settings tuned in the RLS paper for MovieLens-1M (k=25 is the middle of {17, 25, 35}).
     # The *_centered lambdas come from `python -m coldrec.tune` (results/movielens-1m-tuning/tuning.csv):
     # chosen on a validation fold of seed 0's training ratings, never on test ratings.
-    "movielens-1m": dict(k=25, rls_lambda=45000, als_lambda=23, als_iter=30,
+    "movielens-1m": dict(n_seeds=20, k=25, rls_lambda=45000, als_lambda=23, als_iter=30,
                          rls_lambda_centered=100000, als_lambda_centered=23,
                          features=["genre", "tfidf", "minilm"]),
     # Synthetic data is smaller, so RLS's Gram matrices are smaller and lambda scales down with them.
@@ -102,7 +103,7 @@ def run_seed(ds, feats, cfg, seed, log):
             add(section, name, "-", evaluate(pred, truth, rank=False, boot_seed=seed, n_boot=nb))
     pop = np.repeat(obs.sum(0)[None, :].astype(float), m, 0)
     add("warm", "popularity", "-", ranking_only(pop, warm_truth, warm_seen, seed, nb))
-    rnd = np.random.default_rng(seed).random(cold_truth.shape)
+    rnd = np.zeros(cold_truth.shape)   # all tied: the tie-aware metric gives the exact expectation of a random order
     add("cold", "random", "-", ranking_only(rnd, cold_truth, None, seed, nb))
     for f, (E, _) in feats.items():
         t0 = time.perf_counter()
@@ -227,7 +228,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", choices=list(CONFIGS), default="synthetic")
     ap.add_argument("--data-dir", default="data/ml-1m")
-    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    ap.add_argument("--seeds", type=int, nargs="+",
+                    help="split seeds (default: 0..n_seeds-1 of the dataset's config: 20 for MovieLens-1M, "
+                         "because the spread between splits is larger than most gaps between methods)")
     ap.add_argument("--features", nargs="+", help="override the dataset's default feature list")
     ap.add_argument("--models", nargs="+", choices=["RLS", "ALS"], help="override the factor models")
     ap.add_argument("--center", action="store_true",
@@ -241,6 +244,7 @@ def main(argv=None):
     if args.models:
         cfg["factor_models"] = args.models
     cfg["center"] = args.center
+    args.seeds = args.seeds or list(range(cfg.get("n_seeds", 5)))
     out = args.out or os.path.join("results", args.dataset + ("-centered" if args.center else ""))
     os.makedirs(out, exist_ok=True)
     log = lambda s: print(s, flush=True)
@@ -271,6 +275,8 @@ def main(argv=None):
                        finished=datetime.now(timezone.utc).isoformat(), environment=environment_info()),
                   fh, indent=2)
     log(md)
+    from .paired import write as write_paired
+    log(write_paired(out, f"Paired per-seed differences: {ds.name} ({variant})"))
     log(f"wrote {out}/")
 
 
