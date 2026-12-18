@@ -8,4 +8,4 @@ transformers==5.27.1
 peft==0.22.0
 accelerate==1.16.0
 pytest==9.2.0
-pyflakes
+pyflakes==4.1.0
