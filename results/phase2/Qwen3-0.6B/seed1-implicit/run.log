@@ -1,0 +1,8 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 21325.57it/s]
+candidates built in 5.6s: cold share 0.20, list recall 0.115
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 25810.85it/s]
+scoring 1000 users x 50 candidates with the untuned model
+/Users/naeemshahabisani/PycharmProjects/pythonProject/LLM_ColdStart/llm-coldstart-rec/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+    scored 100/1000 users (0.80s/user)
+    scored 200/1000 users (0.80s/user)
