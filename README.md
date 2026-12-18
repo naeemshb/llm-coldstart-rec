@@ -5,7 +5,7 @@ efficiency of randomized matrix recovery?
 
 - **Phase 1 (this code):** for *cold* items (no ratings at all), can text features map an item to the
   latent factors of RLS or ALS, and does a pretrained text encoder beat simple genre and TF-IDF features?
-- **Phase 2 (planned):** does LoRA fine-tuning a small LLM improve a reranker over the same candidate
+- **Phase 2 (first runs done, one seed):** does LoRA fine-tuning a small LLM improve a reranker over the same candidate
   list, and at what cost in time, memory and latency?
 
 ## Method (phase 1)
@@ -72,6 +72,32 @@ correlation between a cold item's average predicted score and its true popularit
 Why two variants: without bias terms, ridge shrinks a rarely rated item toward a predicted rating of
 0, and the text map learns from those shrunk factors, so uncentered cold-item rating error is worse
 than predicting each user's mean. Centering makes shrinkage go toward the user's own mean.
+
+### Phase 2: LLM reranker (Qwen3-0.6B, seed 0, 1,000 evaluation users)
+
+Every order below reranks the same lists: 50 candidates per user from the centered ALS + MiniLM +
+text-popularity hybrid, 40 warm and 10 cold. Ranked jointly, no cold item reaches any user's top 50
+(ridge shrinkage), so 10 slots are reserved for the best cold items (`--cold-slots`).
+
+- Run 1, LoRA trained on rated movies only (liked vs disliked):
+  [`results/phase2/Qwen3-0.6B/seed0/summary.md`](results/phase2/Qwen3-0.6B/seed0/summary.md).
+  **Negative result:** tuning made the reranker worse than the untuned model. Validation AUC rose, but
+  the model learned "liked vs disliked given the user rated it", scored unrated movies above liked
+  ones, and pushed titles it had not seen in training (the cold items) to the bottom.
+- Run 2, LoRA trained on the objective the test rewards (liked vs disliked or never rated, with 10% of
+  warm titles held out as unseen-title validation; `--objective implicit`):
+  [`results/phase2/Qwen3-0.6B/seed0-implicit/summary.md`](results/phase2/Qwen3-0.6B/seed0-implicit/summary.md).
+  Tuning now clearly beats the untuned model and comes close to the hybrid's own order, at a far
+  higher cost. Its confidence interval overlaps the hybrid's; no paired test has been run yet.
+
+Each folder also holds `rerank_metrics.csv`, `train_log.csv`, the cost files (training time,
+trainable parameters, peak memory, seconds per user) and `run_info.json`. Reproduce with
+`python -m coldrec.phase2 --seed 0` and `python -m coldrec.phase2 --seed 0 --objective implicit
+--base-from results/phase2/Qwen3-0.6B/seed0`. The model must already be in the local Hugging Face cache.
+
+Limitations so far: one seed, one model size, one epoch on about 28.5k examples (validation loss was
+still falling), and the base model has seen famous film titles in pretraining, so MovieLens may
+flatter it.
 
 ## Prior work
 

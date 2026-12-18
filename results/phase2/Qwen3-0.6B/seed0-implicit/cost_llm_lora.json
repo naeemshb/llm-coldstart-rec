@@ -1,0 +1,24 @@
+{
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "trainable_params": 10092544,
+  "total_params": 606142464,
+  "train_seconds": 5004.455583374998,
+  "train_examples": 28537,
+  "optimizer_steps": 1784,
+  "examples_per_second": 5.702318568837149,
+  "peak_memory_gb": 10.489643008,
+  "lr": 0.0002,
+  "batch_size": 16,
+  "seconds_per_user": 1.0520548204579974,
+  "final_val": {
+    "seen_val_loss": 0.5574421286582947,
+    "seen_val_auc": 0.7703236654056326,
+    "seen_val_acc": 0.706,
+    "unseen_val_loss": 0.5971102714538574,
+    "unseen_val_auc": 0.703020621550973,
+    "unseen_val_acc": 0.67
+  },
+  "objective": "implicit"
+}
