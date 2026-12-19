@@ -2,7 +2,95 @@
 candidates built in 5.6s: cold share 0.20, list recall 0.115
 Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 25810.85it/s]
 scoring 1000 users x 50 candidates with the untuned model
-/Users/naeemshahabisani/PycharmProjects/pythonProject/LLM_ColdStart/llm-coldstart-rec/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
   return forward_call(*args, **kwargs)
     scored 100/1000 users (0.80s/user)
     scored 200/1000 users (0.80s/user)
+    scored 300/1000 users (0.81s/user)
+    scored 400/1000 users (0.81s/user)
+    scored 500/1000 users (0.81s/user)
+    scored 600/1000 users (0.81s/user)
+    scored 700/1000 users (0.81s/user)
+    scored 800/1000 users (0.81s/user)
+    scored 900/1000 users (0.81s/user)
+    scored 1000/1000 users (0.81s/user)
+example kinds: {'unrated': 10977, 'liked': 10977, 'disliked': 6526}
+LoRA training: 28480 examples (0.39 positive), validation {'seen': 1000, 'unseen': 1000}
+    step 0/1780: {'step': 0, 'seen_val_loss': 1.9016444683074951, 'seen_val_auc': 0.5705634015178168, 'seen_val_acc': 0.606, 'unseen_val_loss': 1.9960273504257202, 'unseen_val_auc': 0.5054055526910388, 'unseen_val_acc': 0.607}
+    step 500/1780: {'step': 500, 'train_loss': 0.7007585664093494, 'elapsed_s': 1365.9326947909994, 'seen_val_loss': 0.6538977026939392, 'seen_val_auc': 0.6156665158901676, 'seen_val_acc': 0.623, 'unseen_val_loss': 0.6628098487854004, 'unseen_val_auc': 0.5777255178138008, 'unseen_val_acc': 0.62}
+    step 1000/1780: {'step': 1000, 'train_loss': 0.648018849208951, 'elapsed_s': 2738.523403498999, 'seen_val_loss': 0.627505898475647, 'seen_val_auc': 0.6831222462347758, 'seen_val_acc': 0.649, 'unseen_val_loss': 0.6425348520278931, 'unseen_val_auc': 0.6316804373069073, 'unseen_val_acc': 0.624}
+    step 1500/1780: {'step': 1500, 'train_loss': 0.6133219708353281, 'elapsed_s': 4110.684190623999, 'seen_val_loss': 0.6030730605125427, 'seen_val_auc': 0.7204645591462697, 'seen_val_acc': 0.675, 'unseen_val_loss': 0.6344791054725647, 'unseen_val_auc': 0.6603828950622719, 'unseen_val_acc': 0.642}
+    step 1780/1780: {'step': 1780, 'train_loss': 0.5998310035626803, 'elapsed_s': 4873.532904665997, 'seen_val_loss': 0.5866972804069519, 'seen_val_auc': 0.7392781156288217, 'seen_val_acc': 0.69, 'unseen_val_loss': 0.6236099004745483, 'unseen_val_auc': 0.6696094336221605, 'unseen_val_acc': 0.64}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+scoring 1000 users with the LoRA model
+.venv/lib/python3.12/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+    scored 100/1000 users (1.01s/user)
+    scored 200/1000 users (1.01s/user)
+    scored 300/1000 users (1.01s/user)
+    scored 400/1000 users (1.01s/user)
+    scored 500/1000 users (1.01s/user)
+    scored 600/1000 users (1.01s/user)
+    scored 700/1000 users (1.01s/user)
+    scored 800/1000 users (1.01s/user)
+    scored 900/1000 users (1.01s/user)
+    scored 1000/1000 users (1.02s/user)
+## Phase 2 reranking: Qwen/Qwen3-0.6B, seed 1
+
+1000 evaluation users, 50 candidates each (10 cold). 95% bootstrap CI over users; relevance judged inside the list; tied scores share their rank positions (expected value over random tie-breaking). `random` is the exact expectation of a random order.
+
+Mixed list of all candidates:
+
+| Order | NDCG@10 all | NDCG@10 warm | Recall@10 all | Cold items in the top 10 |
+|---|---|---|---|---|
+| hybrid | 0.2286 [0.2145, 0.2424] | 0.2911 [0.2741, 0.3075] | 0.3160 [0.2957, 0.3367] | 0.00 |
+| popularity | 0.2253 [0.2115, 0.2402] | 0.2807 [0.2656, 0.2976] | 0.3091 [0.2899, 0.3286] | 0.40 |
+| random | 0.1324 [0.1294, 0.1355] | 0.1207 [0.1182, 0.1231] | 0.2000 [0.2000, 0.2000] | 2.00 |
+| llm-base | 0.1806 [0.1671, 0.1937] | 0.1972 [0.1825, 0.2123] | 0.2726 [0.2524, 0.2924] | 1.03 |
+| llm-lora | 0.2450 [0.2294, 0.2602] | 0.2549 [0.2381, 0.2712] | 0.3606 [0.3381, 0.3829] | 0.84 |
+
+Cold items. `NDCG@5 among cold candidates` ranks each user's 10 cold candidates among themselves, so every order shows the same cold items and only their order counts (578 users with a relevant cold candidate). `NDCG@10 cold in the mixed list` also depends on how many cold items an order lets into the top 10, so it mostly measures exposure: a random order scores well on it.
+
+| Order | NDCG@5 among cold candidates | NDCG@10 cold in the mixed list |
+|---|---|---|
+| hybrid | 0.3621 [0.3407, 0.3857] | 0.0000 [0.0000, 0.0000] |
+| popularity | 0.3580 [0.3354, 0.3779] | 0.0175 [0.0125, 0.0237] |
+| random | 0.3440 [0.3384, 0.3496] | 0.1054 [0.1039, 0.1069] |
+| llm-base | 0.3888 [0.3648, 0.4139] | 0.0623 [0.0507, 0.0736] |
+| llm-lora | 0.5503 [0.5206, 0.5794] | 0.1242 [0.1076, 0.1424] |
+
+Candidate lists (all users): {"users": 6024.0, "cold_share": 0.2, "users_with_any_cold": 1.0, "list_recall": 0.1147, "hybrid_ndcg10_all": 0.2343, "hybrid_recall10_all": 0.3099, "hybrid_users_all": 4535.0, "hybrid_ndcg10_warm": 0.2964, "hybrid_recall10_warm": 0.4256, "hybrid_users_warm": 4155.0, "hybrid_ndcg10_cold": 0.0, "hybrid_recall10_cold": 0.0, "hybrid_users_cold": 2609.0}
+
+Costs: {
+ "hybrid": {
+  "fit_seconds": 5.59460133399989
+ },
+ "llm-base": {
+  "seconds_per_user": 0.8072963489169998
+ },
+ "llm-lora": {
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "trainable_params": 10092544,
+  "total_params": 606142464,
+  "train_seconds": 4873.532904665997,
+  "train_examples": 28480,
+  "optimizer_steps": 1780,
+  "examples_per_second": 5.843809933597206,
+  "peak_memory_gb": 13.736034304,
+  "lr": 0.0002,
+  "batch_size": 16,
+  "seconds_per_user": 1.018205176749998,
+  "final_val": {
+   "seen_val_loss": 0.5866972804069519,
+   "seen_val_auc": 0.7392781156288217,
+   "seen_val_acc": 0.69,
+   "unseen_val_loss": 0.6236099004745483,
+   "unseen_val_auc": 0.6696094336221605,
+   "unseen_val_acc": 0.64
+  },
+  "objective": "implicit"
+ }
+}
+
