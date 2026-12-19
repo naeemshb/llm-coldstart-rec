@@ -25,7 +25,8 @@ METRICS = {"ndcg10_all": "NDCG@10", "recall10_all": "Recall@10", "ndcg10_warm": 
            "ncold10_list": "Cold items in top 10", "ndcg5_coldonly": "NDCG@5 among cold candidates"}
 ORDERS = ["hybrid", "popularity", "random", "llm-base", "llm-lora", "blend-llm-lora", "equal-llm-lora", "blend-llm-base"]
 PAIRS = [("llm-lora", "hybrid"), ("llm-lora", "popularity"), ("llm-lora", "llm-base"), ("blend-llm-lora", "hybrid"),
-         ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "llm-lora"), ("blend-llm-base", "hybrid")]
+         ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "popularity"), ("blend-llm-lora", "popularity"),
+         ("popularity", "hybrid"), ("equal-llm-lora", "llm-lora"), ("blend-llm-base", "hybrid")]
 PAIR_METRICS = ["ndcg10_all", "ndcg5_coldonly"]
 
 

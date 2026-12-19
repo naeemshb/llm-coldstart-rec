@@ -1,0 +1,157 @@
+{
+  "args": {
+    "model": "Qwen/Qwen3-0.6B",
+    "data_dir": "data/ml-1m",
+    "seed": 2,
+    "n_candidates": 50,
+    "cold_slots": 10,
+    "history_len": 10,
+    "n_train": 30000,
+    "n_eval_users": 1000,
+    "lora_r": 16,
+    "lr": 0.0002,
+    "stages": [
+      "base",
+      "lora"
+    ],
+    "objective": "implicit",
+    "base_from": null,
+    "out": null
+  },
+  "config": {
+    "cold_frac": 0.2,
+    "warm_test_frac": 0.1,
+    "pseudo_cold_frac": 0.1,
+    "map_lambdas": [
+      1e-05,
+      3.1622776601683795e-05,
+      0.0001,
+      0.00031622776601683794,
+      0.001,
+      0.0031622776601683794,
+      0.01,
+      0.03162277660168379,
+      0.1,
+      0.31622776601683794,
+      1.0,
+      3.1622776601683795,
+      10.0,
+      31.622776601683793,
+      100.0,
+      316.22776601683796,
+      1000.0,
+      3162.2776601683795,
+      10000.0,
+      31622.776601683792,
+      100000.0
+    ],
+    "pop_alphas": [
+      0.0,
+      0.03,
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      100.0
+    ],
+    "knn_neighbors": 50,
+    "n_boot": 1000,
+    "factor_models": [
+      "RLS",
+      "ALS"
+    ],
+    "n_seeds": 20,
+    "extra_k": [
+      17
+    ],
+    "k": 25,
+    "rls_lambda": 45000,
+    "als_lambda": 23,
+    "als_iter": 30,
+    "rls_lambda_centered": 100000,
+    "als_lambda_centered": 23,
+    "features": [
+      "genre",
+      "tfidf",
+      "minilm"
+    ]
+  },
+  "candidates": {
+    "seed": 2,
+    "n": 50,
+    "cold_slots": 10,
+    "factor_model": "ALS",
+    "map_lambda": 0.1,
+    "pop_lambda": 1.0,
+    "alpha": 0.3,
+    "factor_fit_s": 2.2046527079983207
+  },
+  "candidate_stats": {
+    "users": 6016,
+    "cold_share": 0.2,
+    "users_with_any_cold": 1.0,
+    "list_recall": 0.13825586432947928,
+    "hybrid_ndcg10_all": 0.19946637132577058,
+    "hybrid_recall10_all": 0.25651556615862675,
+    "hybrid_users_all": 4761,
+    "hybrid_ndcg10_warm": 0.29244624974055394,
+    "hybrid_recall10_warm": 0.428460860320572,
+    "hybrid_users_warm": 4040,
+    "hybrid_ndcg10_cold": 0.003448711817125556,
+    "hybrid_recall10_cold": 0.008765901787374181,
+    "hybrid_users_cold": 3586
+  },
+  "costs": {
+    "hybrid": {
+      "fit_seconds": 5.660911041999498
+    },
+    "llm-base": {
+      "seconds_per_user": 0.8446515929160013
+    },
+    "llm-lora": {
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "trainable_params": 10092544,
+      "total_params": 606142464,
+      "train_seconds": 4829.266589498995,
+      "train_examples": 28498,
+      "optimizer_steps": 1782,
+      "examples_per_second": 5.901103091299104,
+      "peak_memory_gb": 10.892296192,
+      "lr": 0.0002,
+      "batch_size": 16,
+      "seconds_per_user": 1.0547171626659984,
+      "final_val": {
+        "seen_val_loss": 0.5900022983551025,
+        "seen_val_auc": 0.7244645659988861,
+        "seen_val_acc": 0.684,
+        "unseen_val_loss": 0.5988888144493103,
+        "unseen_val_auc": 0.6928686114734128,
+        "unseen_val_acc": 0.676
+      },
+      "objective": "implicit"
+    }
+  },
+  "started": "2026-12-19T00:47:14.363260+00:00",
+  "finished": "2026-12-19T02:53:47.783415+00:00",
+  "environment": {
+    "python": "3.12.5",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "torch": "2.16.0",
+      "sentence-transformers": "6.3.0",
+      "transformers": "5.27.1"
+    },
+    "cpu": "Apple M3 Pro",
+    "memory_gb": 18.0,
+    "git_commit": "93f66ea96f244da313bf20ad0f79e793a1831699",
+    "git_dirty": false
+  }
+}

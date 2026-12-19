@@ -129,6 +129,7 @@ def main(argv=None):
     # The equal mix w = 0.5, the choice one would make with no validation data at all. Post hoc on seed 0
     # (first tried after a blend result had been seen); fixed in advance for every later seed.
     orders["equal-llm-lora"] = blend(c.scores, test_llm["llm-lora"], 0.5)
+    np.save(os.path.join(run, "scores_equal_llm_lora.npy"), orders["equal-llm-lora"])
     curve = pd.DataFrame(rows)
     curve.to_csv(os.path.join(run, "blend_validation.csv"), index=False)
     res = pd.DataFrame([dict(order=k, **order_metrics(c, v, seed)) for k, v in orders.items()])

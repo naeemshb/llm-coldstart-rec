@@ -32,7 +32,8 @@ import pandas as pd
 
 PAIRS = [("llm-lora", "hybrid"), ("llm-lora", "popularity"), ("llm-lora", "llm-base"), ("hybrid", "popularity"),
          ("blend-llm-lora", "hybrid"), ("blend-llm-lora", "llm-lora"), ("blend-llm-base", "hybrid"),
-         ("blend-llm-lora", "blend-llm-base"), ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "llm-lora")]
+         ("blend-llm-lora", "blend-llm-base"), ("equal-llm-lora", "hybrid"), ("equal-llm-lora", "llm-lora"),
+         ("equal-llm-lora", "popularity"), ("blend-llm-lora", "popularity"), ("popularity", "hybrid")]
 METRICS = ["ndcg10_all", "recall10_all", "ndcg10_warm", "ndcg5_coldonly", "ncold10_list"]
 
 
@@ -85,7 +86,7 @@ def load_orders(run: str, c, seed: int) -> dict:
     """The orders of a finished run: the generator's, popularity, and every saved `scores_*.npy`."""
     orders = {"hybrid": c.scores, "popularity": c.popularity}
     for f in sorted(glob.glob(os.path.join(run, "scores_*.npy"))):
-        name = os.path.basename(f)[len("scores_"):-len(".npy")].replace("llm_", "llm-").replace("blend_", "blend-")
+        name = os.path.basename(f)[len("scores_"):-len(".npy")].replace("llm_", "llm-").replace("blend_", "blend-").replace("equal_", "equal-")
         orders[name] = np.load(f)
         assert orders[name].shape == c.scores.shape, f"{f} does not match the rebuilt candidate lists"
     return orders
