@@ -5,7 +5,7 @@ efficiency of randomized matrix recovery?
 
 - **Phase 1:** for *cold* items (no ratings at all), can text features map an item to the
   latent factors of RLS or ALS, and does a pretrained text encoder beat simple genre and TF-IDF features?
-- **Phase 2 (one seed so far):** does LoRA fine-tuning a small LLM improve a reranker over the same candidate
+- **Phase 2:** does LoRA fine-tuning a small LLM improve a reranker over the same candidate
   list, and at what cost in time, memory and latency?
 
 ## Method (phase 1)
@@ -125,100 +125,89 @@ Caveat: the ridge-map lambda for genre features sits on the lower edge of the gr
 seed (the map wants essentially no regularisation with 18 genre columns), and the MiniLM lambda
 touches a grid edge in a few seeds; the run log prints a warning each time.
 
-### Phase 2: LLM reranker (Qwen3-0.6B, seed 0, 1,000 evaluation users)
+### Phase 2: LLM reranker (Qwen3-0.6B, 3 seeds, 1,000 evaluation users each)
 
 Every order below reranks the same lists: 50 candidates per user from the centered ALS + MiniLM +
-text-popularity hybrid, 40 warm and 10 cold. Ranked jointly, no cold item reaches any user's top 50
-(ridge shrinkage), so 10 slots are reserved for the best cold items (`--cold-slots`).
+text-popularity hybrid, 40 warm and 10 cold. Ranked jointly, almost no cold item reaches a user's top
+50 (ridge shrinkage), so 10 slots are reserved for the best cold items (`--cold-slots`). Each seed is
+a new cold-item split, new candidate lists, new evaluation users and a separately trained LoRA
+adapter. Full tables: [`results/phase2/Qwen3-0.6B/aggregate.md`](results/phase2/Qwen3-0.6B/aggregate.md)
+(`python -m coldrec.aggregate --runs results/phase2/Qwen3-0.6B/seed*-implicit`).
 
-**One seed only. Nothing here is a confirmed result yet.**
-
-- Run 1, LoRA trained on rated movies only (liked vs disliked):
-  [`results/phase2/Qwen3-0.6B/seed0/summary.md`](results/phase2/Qwen3-0.6B/seed0/summary.md).
-  **Negative result:** NDCG@10 0.150 against 0.167 for the untuned model and 0.226 for the hybrid.
-  Validation AUC rose, but the model learned "liked vs disliked given the user rated it" and scored
-  unrated movies above liked ones.
-- Run 2, LoRA trained on the objective the test rewards (liked vs disliked or never rated, with 10% of
-  warm titles held out as unseen-title validation; `--objective implicit`):
-  [`results/phase2/Qwen3-0.6B/seed0-implicit/summary.md`](results/phase2/Qwen3-0.6B/seed0-implicit/summary.md).
-
-| Order (run 2) | NDCG@10 | Recall@10 | Cold items in the top 10 | NDCG@5 among the 10 cold candidates |
+| Order | NDCG@10, mean ± std over seeds | Seed 0 / 1 / 2 | Cold items in the top 10 | NDCG@5 among the 10 cold candidates |
 |---|---|---|---|---|
-| hybrid (the generator's order) | 0.226 | 0.290 | 0.00 | 0.458 |
-| popularity | 0.205 | 0.260 | 0.00 | 0.463 |
-| random (exact expectation) | 0.134 | 0.200 | 2.00 | 0.340 |
-| untuned Qwen3-0.6B | 0.167 | 0.244 | 1.14 | 0.397 |
-| LoRA | 0.216 | 0.303 | 0.34 | 0.481 |
-| blend, w = 0.6 chosen on validation | 0.242 | 0.316 | 0.00 | 0.493 |
+| random (exact expectation) | 0.135 ± 0.002 | 0.134 / 0.132 / 0.137 | 2.00 | 0.345 |
+| untuned Qwen3-0.6B | 0.179 ± 0.010 | 0.167 / 0.181 / 0.190 | 1.40 | 0.397 |
+| hybrid (the generator's order) | 0.219 ± 0.011 | 0.226 / 0.229 / 0.203 | 0.01 | 0.481 |
+| popularity | 0.226 ± 0.018 | 0.205 / 0.225 / 0.249 | 0.69 | 0.414 |
+| LoRA | 0.236 ± 0.014 | 0.216 / 0.245 / 0.246 | 0.64 | 0.579 |
+| blend, w chosen on validation | 0.241 ± 0.004 | 0.242 / 0.245 / 0.236 | 0.32 | 0.594 |
+| blend, equal mix (w = 0.5) | 0.245 ± 0.009 | 0.243 / 0.257 / 0.236 | 0.04 | 0.585 |
 
-**Paired significance tests** (`python -m coldrec.significance --run <run folder>`,
-[`significance.md`](results/phase2/Qwen3-0.6B/seed0-implicit/significance.md)). Both orders are scored
-on the same 1,000 users, so the test works on each user's difference (paired bootstrap interval,
-sign-flip permutation test, Wilcoxon signed-rank). They cover user sampling only, not a different
-data split or training seed.
+LoRA is trained on the objective the test rewards: liked vs disliked or never rated, with 10% of warm
+titles held out as unseen-title validation (`--objective implicit`). The blend is
+`(1 - w) * z(hybrid) + w * z(LoRA)` with scores standardised inside each user's list
+(`python -m coldrec.blend`); it needs no further training.
 
-- LoRA vs hybrid, NDCG@10: -0.010, 95% interval [-0.026, +0.006], permutation p = 0.21. The mean
-  difference is **not significant**. Wilcoxon gives p = 0.026 because the hybrid wins for more users
-  (391 against 326), so the honest reading is "about equal on average, hybrid slightly more often
-  better". On warm items alone the hybrid is better (-0.026, p = 0.008).
-- LoRA vs popularity, NDCG@10: +0.011, p = 0.20, not significant. LoRA vs the untuned model: +0.049,
-  p < 0.001, so tuning clearly helps.
+What the three seeds support (paired tests over the same users inside each seed, `python -m
+coldrec.significance`; "p" is a sign-flip permutation test):
 
-**Cold items: two separate questions.** NDCG@10 on cold items inside the mixed list mostly counts how
-many cold items an order lets into the top 10: a random order scores highest on it (0.104) simply
-because it shows two cold items per list. That number is kept in `summary.md` but is not a measure of
-ranking quality. Instead:
+1. **The equal-mix blend beats the hybrid in every seed**: +0.017 (p = 0.002), +0.028 (p < 0.001),
+   +0.034 (p < 0.001), on average +0.026 NDCG@10, about 12% relative. On seed 0 the equal mix was
+   first tried after a result had been seen; for seeds 1 and 2 it was fixed before the runs. The
+   validation-chosen weight also beats the hybrid in every seed (+0.016, +0.016, +0.034), but the
+   weight itself is unstable (0.6, 1.0, 0.5) because only about 200 validation users are available.
+2. **The blend does not reliably beat plain popularity.** Equal mix against popularity: +0.038
+   (p < 0.001), +0.032 (p < 0.001), -0.013 (p = 0.12). On seed 2 popularity alone (0.249) is the best
+   single order and beats the hybrid by 0.046. Popularity is a strong baseline on MovieLens and any
+   claim has to be stated against it.
+3. **LoRA alone is not reliably better than the hybrid**: -0.010 (p = 0.21), +0.016 (p = 0.10), +0.043
+   (p < 0.001). It is behind the hybrid on warm items in every seed (-0.026, -0.036, -0.024) and never
+   significantly ahead of popularity.
+4. **Tuning is what makes the LLM useful.** LoRA beats the untuned model in every seed (+0.049,
+   +0.064, +0.056, all p < 0.001), and blending the hybrid with the untuned model gains almost nothing
+   (+0.003 on average).
+5. **Cold items, two separate questions.** *Ranking quality:* among each user's 10 cold candidates
+   ranked on their own (NDCG@5), LoRA is ahead of the hybrid in every seed (+0.023, p = 0.18; +0.188
+   and +0.084, both p < 0.001) and far ahead of the untuned model (+0.18 on average). *Exposure:* the
+   hybrid shows essentially no cold item in the top 10, LoRA shows 0.34 to 0.84 per list, and the
+   equal-mix blend puts cold items back at the bottom (0.04), because the hybrid's score for a cold
+   item is far below its score for any warm item. NDCG@10 on cold items inside the mixed list mostly
+   counts exposure (a random order scores well on it), so it is kept in each `summary.md` but not
+   used as a measure of ranking.
+6. **Cost.** LoRA: 10.1M trainable parameters (1.7% of the model), about 81 minutes of training per
+   seed on an M3 Pro laptop, 10.5 to 13.7 GB peak memory, 1.05 s per user to rerank 50 candidates.
+   The hybrid fits in about 5 s and ranks instantly. The gain is +0.026 NDCG@10 for roughly a
+   thousand times the compute.
 
-- *Exposure.* The hybrid and popularity never put a cold item in the top 10. LoRA shows 0.34 per list,
-  the untuned model 1.14, random 2.0. LoRA training made the model show fewer cold items than before.
-- *Ranking quality* (each user's 10 cold candidates ranked among themselves, NDCG@5, 603 users).
-  LoRA 0.481 against the hybrid's 0.458: +0.023 [-0.011, +0.057], p = 0.18, **not significant**. LoRA
-  against the untuned model: +0.083, p < 0.001. Every method beats random (0.340).
+An earlier run trained LoRA on rated movies only (liked vs disliked,
+[`seed0/summary.md`](results/phase2/Qwen3-0.6B/seed0/summary.md)) and was a **negative result**:
+NDCG@10 0.150 against 0.167 for the untuned model. Validation AUC rose, but the model learned "liked
+vs disliked given that the user rated it" and scored unrated movies above liked ones.
 
-So the supported statements are: LoRA is the only competitive order that shows any cold item, tuning
-improved the LLM's ordering of cold items, and it is not shown to order them better than the hybrid.
+A plain-language walk-through of every table is in [`docs/walkthrough.md`](docs/walkthrough.md) and
+a short report in [`docs/report.md`](docs/report.md).
 
-**Score blending** (`python -m coldrec.blend --run <run folder>`,
-[`blend.md`](results/phase2/Qwen3-0.6B/seed0-implicit/blend.md)): `(1 - w) * z(hybrid) + w * z(LLM)`,
-scores standardised inside each user's list, no new training. The weight is chosen on a validation
-copy of the task built from training ratings only: the 278 users held out of LoRA training, the 296
-warm titles the LoRA never saw as pseudo-cold items, and 10% of those users' training ratings as
-pseudo-warm test (216 users have a relevant item in their list).
-
-- Validation chose w = 0.6. On the test users the blend reaches NDCG@10 0.242 against the hybrid's
-  0.226: +0.016 [+0.004, +0.028], permutation p = 0.007 (Wilcoxon p = 0.24: the gain comes from a
-  minority of users with large improvements, wins and losses are about even at 330 against 315). It
-  beats LoRA alone by +0.026 (p < 0.001). Among cold candidates it is +0.036 over the hybrid (p = 0.03).
-- The blend puts cold items back at the bottom (0 in the top 10), because the hybrid's score for a
-  cold item is far below its score for any warm item.
-- The weight is poorly determined: with 216 validation users every w from 0.4 to 1.0 is within noise,
-  and resampling the validation users moves the choice across that whole range. The equal mix
-  (w = 0.5, no tuning) gives 0.243. **The rule for further seeds is fixed now: report the
-  validation-chosen w and the equal mix on every seed.**
-- Blending the hybrid with the *untuned* model (validation w = 0.15) gives +0.003, not significant,
-  so the blend's gain comes from the tuning.
-
-History of this result, for honesty: before the metric handled ties correctly (see below), validation
-chose w = 1.0 and the blend showed no gain; the equal mix was then tried after seeing test results.
-The tie fix changed the validation choice to 0.6 with no change to the procedure.
-
-**Ties.** The saved LLM scores are bfloat16 logit differences and take only about 17 (untuned) or 30
-(LoRA) distinct values in a 50-item list, so almost every list has ties near the top. The first
+**Ties.** Seed 0's saved LLM scores are bfloat16 logit differences and take only about 17 (untuned)
+or 30 (LoRA) distinct values in a 50-item list, so almost every list has ties near the top. The first
 version of the metric broke ties by candidate position, which is the hybrid's order, and so lent the
 LLM part of the hybrid's ranking. The metric now gives tied items the average of the rank positions
-they share (`coldrec/metrics.py`); all numbers here were recomputed from the saved scores. Future
-runs compute the Yes-minus-No score in float32, which removes the ties at the source.
+they share (`coldrec/metrics.py`), and seed 0 was recomputed from its saved scores. Seeds 1 and 2
+compute the Yes-minus-No score in float32, which removes the ties at the source.
 
-Each folder also holds `rerank_metrics.csv`, `train_log.csv`, the cost files (LoRA: 10.1M trainable
-parameters, 83 minutes, 10.5 GB peak memory, 1.05 s per user to rerank; the hybrid fits in 5 s) and
-`run_info.json`. Reproduce with `python -m coldrec.phase2 --seed 0` and `python -m coldrec.phase2
---seed 0 --objective implicit --base-from results/phase2/Qwen3-0.6B/seed0`; rerunning a finished
-folder recomputes the metrics from its cached scores. The model must already be in the local Hugging
-Face cache. The two analysis commands above then run from the saved scores (blending needs the
-trained adapter in the run folder to score the validation lists, about 7 minutes; later runs reuse
-the cached scores).
+Each run folder holds `summary.md`, `rerank_metrics.csv`, `significance.md`, `blend.md`,
+`train_log.csv`, the cost files and `run_info.json`. Reproduce one seed with
 
-Limitations so far: one seed, one model size, one epoch on about 28.5k examples (validation loss was
+```bash
+.venv/bin/python -m coldrec.phase2 --seed 1 --objective implicit      # about 2 hours on an M3 Pro
+.venv/bin/python -m coldrec.blend --run results/phase2/Qwen3-0.6B/seed1-implicit
+.venv/bin/python -m coldrec.significance --run results/phase2/Qwen3-0.6B/seed1-implicit
+```
+
+Rerunning a finished folder recomputes the metrics from its cached scores. The model must already be
+in the local Hugging Face cache; the code never downloads it.
+
+Limitations: three seeds, one dataset, one model size, one epoch on about 28.5k examples (validation loss was
 still falling); the base model has seen famous film titles in pretraining, so MovieLens may flatter
 it; held-out ratings are a random sample, not the user's latest ratings, so the history shown to the
 LLM can include movies rated after the one being predicted.

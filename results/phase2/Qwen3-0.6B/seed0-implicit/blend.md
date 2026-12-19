@@ -18,7 +18,7 @@
 | blend-llm-base | 0.2284 [0.2135, 0.2443] | 0.2946 [0.2765, 0.3120] | 0.2973 [0.2770, 0.3184] | 0.00 | 0.4610 [0.4388, 0.4834] |
 | equal-llm-lora | 0.2426 [0.2261, 0.2600] | 0.3132 [0.2946, 0.3324] | 0.3152 [0.2954, 0.3365] | 0.00 | 0.4998 [0.4732, 0.5274] |
 
-`blend-*` rows use the validation-chosen w. `equal-llm-lora` is the untuned equal mix (w = 0.5); it was added after the first blend result had been seen, so read it as a post hoc reference. The test NDCG at every w is in `blend_validation.csv` for reference only and was never used to choose w.
+`blend-*` rows use the validation-chosen w. `equal-llm-lora` is the untuned equal mix (w = 0.5). On seed 0 it was first tried after a blend result had been seen (post hoc); for every later seed both rules were fixed in advance. The test NDCG at every w is in `blend_validation.csv` for reference only and is never used to choose w.
 
 ### Paired tests on the test users
 

@@ -82,6 +82,12 @@ Each seed has its own cold-item split, candidate lists, 1,000 evaluation users a
 | blend-llm-lora | hybrid | NDCG@5 among cold candidates | +0.1135 | +0.0356 (0.031) | +0.1882 (< 0.001) | +0.1166 (< 0.001) | 3 of 3 |
 | equal-llm-lora | hybrid | NDCG@10 | +0.0262 | +0.0168 (0.002) | +0.0283 (< 0.001) | +0.0335 (< 0.001) | 3 of 3 |
 | equal-llm-lora | hybrid | NDCG@5 among cold candidates | +0.1039 | +0.0422 (0.008) | +0.1531 (< 0.001) | +0.1166 (< 0.001) | 3 of 3 |
+| equal-llm-lora | popularity | NDCG@10 | +0.0189 | +0.0377 (< 0.001) | +0.0316 (< 0.001) | -0.0126 (0.122) | 2 of 3 |
+| equal-llm-lora | popularity | NDCG@5 among cold candidates | +0.1711 | +0.0371 (0.026) | +0.1572 (< 0.001) | +0.3188 (< 0.001) | 3 of 3 |
+| blend-llm-lora | popularity | NDCG@10 | +0.0146 | +0.0367 (< 0.001) | +0.0197 (0.062) | -0.0126 (0.122) | 2 of 3 |
+| blend-llm-lora | popularity | NDCG@5 among cold candidates | +0.1806 | +0.0306 (0.077) | +0.1923 (< 0.001) | +0.3188 (< 0.001) | 3 of 3 |
+| popularity | hybrid | NDCG@10 | +0.0073 | -0.0209 (< 0.001) | -0.0033 (0.635) | +0.0461 (< 0.001) | 1 of 3 |
+| popularity | hybrid | NDCG@5 among cold candidates | -0.0671 | +0.0050 (0.503) | -0.0041 (0.643) | -0.2023 (< 0.001) | 1 of 3 |
 | equal-llm-lora | llm-lora | NDCG@10 | +0.0096 | +0.0266 (< 0.001) | +0.0119 (0.091) | -0.0098 (0.145) | 2 of 3 |
 | equal-llm-lora | llm-lora | NDCG@5 among cold candidates | +0.0056 | +0.0193 (< 0.001) | -0.0351 (< 0.001) | +0.0325 (< 0.001) | 2 of 3 |
 | blend-llm-base | hybrid | NDCG@10 | +0.0029 | +0.0026 (0.458) | +0.0000 (1.000) | +0.0062 (0.020) | 2 of 3 |
